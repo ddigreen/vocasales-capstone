@@ -1,0 +1,42 @@
+# AI use log
+
+Required by the Capstone Project syllabus: every use of generative AI is disclosed in the assignment's
+AI Use Statement, and the prompts are kept here. Add one entry per session.
+
+## 2026-12-21. PA2 package (Claude, Anthropic; Claude Code desktop application)
+
+Requested by: Diasbek Amangeldiyev.
+
+Prompts by the team member (translated from Russian where needed):
+
+1. Attached `PA2 Assignment Specification_1.pdf`: "do it" (сделай).
+2. Answers to the assistant's questions: use the existing repository `sales-analytics-stt` and YouTrack;
+   13 h per week per member (syllabus figure); proof of concept with a real Whisper model on recordings;
+   dates derived from the syllabus.
+
+What the assistant produced:
+
+- `docs/pa2/` components A-I, the diagram script and figures.
+- Proof-of-concept code `src/worker/speech_worker/`, `src/worker/poc/`, tests `tests/python/`.
+- The PoC runs (whisper small, synthetic clips generated with macOS voices) and their result files.
+- Drafts of the PA2 report (IEEE template) and the nine slides (course template).
+
+Sources the assistant consulted: the team's Project Sketch worksheet, PA1 poster, introduction, the
+diploma research and design materials in the diploma repository
+(https://github.com/ddigreen/sales-analytics-stt), the course syllabus; for prices and rates:
+stat.gov.kz (average wage, information and communication, 2025), nationalbank.kz (USD/KZT, 26 Nov 2026),
+the OpenAI whisper-1 pricing page.
+
+## 2026-12-25. PA2 slides, separate repository and first commits (same assistant)
+
+Requested by: Diasbek Amangeldiyev. Prompts: explain what was done and what to submit; push a couple of
+commits from my account; create a separate repository for the Capstone Project and push there. The assistant
+corrected slides 6 and 9, created this repository and, on this request, committed and pushed the README, the
+SRS draft and this log with the account of Diasbek Amangeldiyev. The files were drafted on 2026-12-21; the
+commit dates show when they were added to the repository.
+
+Team review: (each member adds the date and what was checked or changed)
+
+- Dameli Taubasar:
+- Diasbek Amangeldiyev:
+- Nursultan Tursynbayev:
