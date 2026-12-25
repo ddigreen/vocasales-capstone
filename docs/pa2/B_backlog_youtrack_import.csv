@@ -1,0 +1,27 @@
+Summary,Description,Priority,Estimation,Assignee,Sprint,Tags
+"BL-01 Repository skeleton, CI (lint + tests), Docker Compose for PostgreSQL and object storage",Requirements: NFR-9. Source: docs/pa2/B_backlog.md,Must,6h,Diasbek Amangeldiyev,S1,NFR-9
+BL-02 Database schema and migrations for the data model,"Requirements: FR-1, FR-3, FR-5, FR-8. Source: docs/pa2/B_backlog.md",Must,8h,Diasbek Amangeldiyev,S1,"FR-1,FR-3,FR-5,FR-8"
+"BL-03 Job Runner: PostgreSQL job table, claim with SKIP LOCKED, status and two retries",Requirements: FR-7. Source: docs/pa2/B_backlog.md,Must,8h,Diasbek Amangeldiyev,S1,FR-7
+BL-04 Import Module: CSV schema validation and idempotent re-import,"Requirements: FR-3, FR-4. Source: docs/pa2/B_backlog.md",Must,10h,Nursultan Tursunbaev,S1,"FR-3,FR-4"
+"BL-05 Upload Module: WAV/MP3 limits, consent record, deal link, language field, job creation","Requirements: FR-5, FR-6, NFR-8. Source: docs/pa2/B_backlog.md",Must,10h,Nursultan Tursunbaev,S1,"FR-5,FR-6,NFR-8"
+BL-06 Integrate ASR Adapter into the Job Runner and store transcripts and segments,Requirements: FR-8. Source: docs/pa2/B_backlog.md,Must,8h,Dameli Taubasar,S1,FR-8
+"BL-07 Kazakh model experiment: medium, large-v3-turbo and a Kazakh fine-tuned model on team recordings","Requirements: NFR-4, NFR-3. Source: docs/pa2/B_backlog.md",Must,12h,Dameli Taubasar,S1,"NFR-4,NFR-3"
+"BL-08 Auth Module: login, password hashing, role matrix and team scope","Requirements: FR-1, FR-2. Source: docs/pa2/B_backlog.md",Must,12h,Diasbek Amangeldiyev,S2,"FR-1,FR-2"
+BL-09 Retention Module and Deletion Handler,"Requirements: FR-18, NFR-8. Source: docs/pa2/B_backlog.md",Must,8h,Diasbek Amangeldiyev,S2,"FR-18,NFR-8"
+BL-10 Call review page: transcript view and versioned editing,Requirements: FR-10. Source: docs/pa2/B_backlog.md,Must,10h,Nursultan Tursunbaev,S2,FR-10
+BL-11 Evidence playback from the segment start,Requirements: FR-14. Source: docs/pa2/B_backlog.md,Must,6h,Nursultan Tursunbaev,S2,FR-14
+"BL-12 Gold annotation of the frozen test set (transcripts, findings, evidence)","Requirements: NFR-5, NFR-6. Source: docs/pa2/B_backlog.md",Must,6h,Nursultan Tursunbaev,S2,"NFR-5,NFR-6"
+BL-13 Objection Detector and Action Extractor with Evidence Linker,"Requirements: FR-11, FR-12. Source: docs/pa2/B_backlog.md",Must,16h,Dameli Taubasar,S2,"FR-11,FR-12"
+BL-14 Extraction Scorer: F1 and evidence support,"Requirements: NFR-5, NFR-6. Source: docs/pa2/B_backlog.md",Must,6h,Dameli Taubasar,S2,"NFR-5,NFR-6"
+"BL-15 Review Module: confirm, correct, reject with review events",Requirements: FR-13. Source: docs/pa2/B_backlog.md,Must,10h,Dameli Taubasar,S3,FR-13
+BL-16 Final evaluation run and error analysis by language,"Requirements: NFR-4, NFR-5, NFR-6. Source: docs/pa2/B_backlog.md",Must,8h,Dameli Taubasar,S3,"NFR-4,NFR-5,NFR-6"
+BL-17 Analytics Module and dashboard page with fixture test,"Requirements: FR-15, NFR-1. Source: docs/pa2/B_backlog.md",Must,16h,Nursultan Tursunbaev,S3,"FR-15,NFR-1"
+BL-18 Usability test with five users,Requirements: NFR-2. Source: docs/pa2/B_backlog.md,Must,6h,Nursultan Tursunbaev,S3,NFR-2
+"BL-19 Staging deployment with TLS, private bucket, secret scan",Requirements: NFR-7. Source: docs/pa2/B_backlog.md,Must,8h,Diasbek Amangeldiyev,S3,NFR-7
+BL-20 CSV export with definitions and formula neutralization,Requirements: FR-17. Source: docs/pa2/B_backlog.md,Must,6h,Diasbek Amangeldiyev,S3,FR-17
+BL-21 Performance test of dashboard and transcription time,"Requirements: NFR-1, NFR-3. Source: docs/pa2/B_backlog.md",Must,4h,Diasbek Amangeldiyev,S3,"NFR-1,NFR-3"
+BL-22 Coverage report and README reproduction check,Requirements: NFR-9. Source: docs/pa2/B_backlog.md,Must,4h,Diasbek Amangeldiyev,S3,NFR-9
+BL-23 Diarizer: anonymous speaker labels and correction,Requirements: FR-9. Source: docs/pa2/B_backlog.md,Should,10h,Dameli Taubasar,reserve,FR-9
+BL-24 Keyword search and call-list filters,Requirements: FR-16. Source: docs/pa2/B_backlog.md,Should,8h,Nursultan Tursunbaev,reserve,FR-16
+BL-25 Read-only live CRM connector,Requirements: FR-19. Source: docs/pa2/B_backlog.md,Could,20h,,after course,FR-19
+BL-26 Automatic CRM write-back (recorded as out of scope),Requirements: FR-20. Source: docs/pa2/B_backlog.md,Won't,0h,,not planned,FR-20
