@@ -45,3 +45,7 @@ Team review: (each member adds the date and what was checked or changed)
 
 Codex copied ADR-003 from the PA2 archive and compared its evidence-linking rule with the SRS,
 the archived Evidence Linker code and risk R2.
+
+## 2026-12-26. PA2 risk register and ADR-001 (OpenAI Codex)
+
+Codex copied the risk register and ADR-001 from the PA2 archive, checked the nine expected costs and their total, and compared the Kazakh error rates with the archived PoC report. The PoC was not rerun.
