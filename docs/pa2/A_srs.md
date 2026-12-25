@@ -1,7 +1,7 @@
 # Component A. Software Requirements Specification (SRS)
 
 Project: VocaSales, a sales analytics system based on structured data and speech-to-text technology.
-Team: Dameli Taubasar, Diasbek Amangeldiyev, Nursultan Tursynbayev. Version: PA2, December 2026.
+Team: Dameli Taubasar, Diasbek Amangeldiyev, Nursultan Tursunbaev. Version: PA2, December 2026.
 
 ## 1. Purpose and scope
 

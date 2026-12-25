@@ -4,7 +4,7 @@ A sales analytics system that links recorded sales calls to deal records, transc
 objections and next actions with links to the exact fragment of the recording for human review.
 
 Capstone Project, group SE-2402, Astana IT University, academic year 2026-2027.
-Team: Dameli Taubasar, Diasbek Amangeldiyev, Nursultan Tursynbayev.
+Team: Dameli Taubasar, Diasbek Amangeldiyev, Nursultan Tursunbaev.
 Supervisor: Orynbek Alibek Sarsenbekuly.
 
 ## Contents

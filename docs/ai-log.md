@@ -39,4 +39,4 @@ Team review: (each member adds the date and what was checked or changed)
 
 - Dameli Taubasar:
 - Diasbek Amangeldiyev:
-- Nursultan Tursynbayev:
+- Nursultan Tursunbaev:
