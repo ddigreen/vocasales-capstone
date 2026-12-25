@@ -40,3 +40,8 @@ Team review: (each member adds the date and what was checked or changed)
 - Dameli Taubasar:
 - Diasbek Amangeldiyev:
 - Nursultan Tursunbaev:
+
+## 2026-12-25. PA2 ADR-003 (OpenAI Codex)
+
+Codex copied ADR-003 from the PA2 archive and compared its evidence-linking rule with the SRS,
+the archived Evidence Linker code and risk R2.
