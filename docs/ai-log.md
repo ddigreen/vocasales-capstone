@@ -49,3 +49,10 @@ the archived Evidence Linker code and risk R2.
 ## 2026-12-26. PA2 risk register and ADR-001 (OpenAI Codex)
 
 Codex copied the risk register and ADR-001 from the PA2 archive, checked the nine expected costs and their total, and compared the Kazakh error rates with the archived PoC report. The PoC was not rerun.
+
+## 2026-12-26. SRS correction and backlog (Claude)
+
+Requested by: Diasbek Amangeldiyev. Claude reviewed the pushed components and found two errors in its own
+drafts: NFR-8 did not state where audio is processed, although ADR-001 relies on it, and the PoC text named
+the detected language of clip kk2 as Persian instead of Pashto (code ps). Claude corrected NFR-8 and, on
+request, committed and pushed the correction and the backlog with the account of Diasbek Amangeldiyev.
