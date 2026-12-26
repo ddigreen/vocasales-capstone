@@ -1,0 +1,4 @@
+clip_id,file,language,consent,source,expected_category,reference
+t-ru1,clips/t-ru1.wav,ru,no,team role-play (speaker initials),price,"<exact words spoken, written after listening>"
+t-kk1,clips/t-kk1.wav,kk,no,team role-play (speaker initials),timing,"<exact words spoken>"
+t-mx1,clips/t-mx1.wav,mixed,no,team role-play (speaker initials),competitor|no_need,"<exact words spoken>"

@@ -1,0 +1,10 @@
+clip_id,file,language,consent,source,expected_category,reference
+ru1,clips/ru1.wav,ru,yes,macOS TTS Milena,price,"Здравствуйте, я посмотрел ваше предложение, но для нас это слишком дорого."
+ru2,clips/ru2.wav,ru,yes,macOS TTS Milena,timing,"Давайте вернёмся к этому вопросу позже, сейчас у нас закрывается квартал."
+ru3,clips/ru3.wav,ru,yes,macOS TTS Milena,,"Хорошо, отправьте договор до пятницы, и мы назначим встречу на следующей неделе."
+kk1,clips/kk1.wav,kk,yes,macOS TTS Aru,price,"Сәлеметсіз бе, ұсынысыңыз ұнады, бірақ баға бізге қымбат."
+kk2,clips/kk2.wav,kk,yes,macOS TTS Aru,timing,"Қазір уақыт жоқ, келесі айда хабарласайық."
+kk3,clips/kk3.wav,kk,yes,macOS TTS Aru,competitor|no_need,"Бізге бұл жүйе қажет емес, бізде басқа компания бар."
+mx1,clips/mx1.wav,mixed,yes,macOS TTS Aru,price,"Ұсыныс жақсы, но цена для нас высокая, жеңілдік бар ма?"
+mx2,clips/mx2.wav,mixed,yes,macOS TTS Aru,,"Давайте созвонимся в пятницу, мен директормен сөйлесемін."
+mx3,clips/mx3.wav,mixed,yes,macOS TTS Aru,competitor|no_need,"Бізде уже есть система у конкурента, сондықтан пока не нужно."

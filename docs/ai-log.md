@@ -56,3 +56,7 @@ Requested by: Diasbek Amangeldiyev. Claude reviewed the pushed components and fo
 drafts: NFR-8 did not state where audio is processed, although ADR-001 relies on it, and the PoC text named
 the detected language of clip kk2 as Persian instead of Pashto (code ps). Claude corrected NFR-8 and, on
 request, committed and pushed the correction and the backlog with the account of Diasbek Amangeldiyev.
+
+## 2026-12-26. PA2 Speech Worker PoC (OpenAI Codex)
+
+Codex copied the worker and runner from the archive, generated nine synthetic clips and ran Whisper small locally in both modes. All five archived tests passed against the working copy in a temporary test directory. Kazakh WER was 78.3% in auto mode and 65.2% with a language hint. Both runs anchored 4 of 7 objections. Both measures missed their targets.

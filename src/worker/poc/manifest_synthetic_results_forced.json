@@ -1,0 +1,351 @@
+{
+  "summary": {
+    "model": "faster-whisper small int8 CPU",
+    "wer_by_language": {
+      "kk": {
+        "clips": 3,
+        "corpus_wer": 0.652,
+        "target": 0.3,
+        "pass": false
+      },
+      "mixed": {
+        "clips": 3,
+        "corpus_wer": 0.63,
+        "target": null,
+        "pass": null
+      },
+      "ru": {
+        "clips": 3,
+        "corpus_wer": 0.059,
+        "target": 0.25,
+        "pass": true
+      }
+    },
+    "median_rtf": 0.465,
+    "rtf_pass": true,
+    "objection_anchor_rate": 0.5714285714285714,
+    "anchor_pass": false,
+    "planted_objections": 7,
+    "objection_rate_on_reference": 1.0,
+    "unexpected_items": 1,
+    "audio_seconds": 40.1,
+    "segments_valid": true,
+    "language_mode": "forced from manifest (mixed = auto)"
+  },
+  "clips": [
+    {
+      "clip_id": "ru1",
+      "language": "ru",
+      "source": "macOS TTS Milena",
+      "detected_language": "ru",
+      "duration_s": 5.02,
+      "processing_s": 1.53,
+      "rtf": 0.305,
+      "reference": "Здравствуйте, я посмотрел ваше предложение, но для нас это слишком дорого.",
+      "hypothesis": "Здравствуйте, я посмотрел ваши предложения, но для нас это слишком дорого.",
+      "wer": 0.182,
+      "segments": [
+        [
+          0.0,
+          3.68,
+          "Здравствуйте, я посмотрел ваши предложения, но для нас"
+        ],
+        [
+          3.68,
+          5.0,
+          "это слишком дорого."
+        ]
+      ],
+      "expected_category": [
+        "price"
+      ],
+      "items": [
+        {
+          "category": "price",
+          "quote": "это слишком дорого.",
+          "evidence": [
+            3.68,
+            5.0
+          ]
+        }
+      ],
+      "objection_hit": true,
+      "reference_items": [
+        "price"
+      ],
+      "objection_hit_reference": true
+    },
+    {
+      "clip_id": "ru2",
+      "language": "ru",
+      "source": "macOS TTS Milena",
+      "detected_language": "ru",
+      "duration_s": 4.72,
+      "processing_s": 1.47,
+      "rtf": 0.312,
+      "reference": "Давайте вернёмся к этому вопросу позже, сейчас у нас закрывается квартал.",
+      "hypothesis": "Давайте вернемся к этому вопросу позже, сейчас у нас закрывается квартал.",
+      "wer": 0.0,
+      "segments": [
+        [
+          0.0,
+          4.08,
+          "Давайте вернемся к этому вопросу позже, сейчас у нас закрывается"
+        ],
+        [
+          4.08,
+          4.68,
+          "квартал."
+        ]
+      ],
+      "expected_category": [
+        "timing"
+      ],
+      "items": [
+        {
+          "category": "timing",
+          "quote": "Давайте вернемся к этому вопросу позже, сейчас у нас закрывается",
+          "evidence": [
+            0.0,
+            4.08
+          ]
+        }
+      ],
+      "objection_hit": true,
+      "reference_items": [
+        "timing"
+      ],
+      "objection_hit_reference": true
+    },
+    {
+      "clip_id": "ru3",
+      "language": "ru",
+      "source": "macOS TTS Milena",
+      "detected_language": "ru",
+      "duration_s": 5.5,
+      "processing_s": 1.5,
+      "rtf": 0.273,
+      "reference": "Хорошо, отправьте договор до пятницы, и мы назначим встречу на следующей неделе.",
+      "hypothesis": "Хорошо, отправьте договор до пятницы, и мы назначим встречу на следующей неделе.",
+      "wer": 0.0,
+      "segments": [
+        [
+          0.0,
+          3.68,
+          "Хорошо, отправьте договор до пятницы, и мы назначим"
+        ],
+        [
+          3.68,
+          5.48,
+          "встречу на следующей неделе."
+        ]
+      ],
+      "expected_category": [],
+      "items": [
+        {
+          "category": "timing",
+          "quote": "встречу на следующей неделе.",
+          "evidence": [
+            3.68,
+            5.48
+          ]
+        }
+      ],
+      "objection_hit": true,
+      "reference_items": [
+        "timing"
+      ],
+      "objection_hit_reference": true
+    },
+    {
+      "clip_id": "kk1",
+      "language": "kk",
+      "source": "macOS TTS Aru",
+      "detected_language": "kk",
+      "duration_s": 3.96,
+      "processing_s": 1.84,
+      "rtf": 0.465,
+      "reference": "Сәлеметсіз бе, ұсынысыңыз ұнады, бірақ баға бізге қымбат.",
+      "hypothesis": "Салиметсіз бей үсінысыңыз ұнады, бірақ баға бізге құм ба.",
+      "wer": 0.625,
+      "segments": [
+        [
+          0.0,
+          4.0,
+          "Салиметсіз бей үсінысыңыз ұнады, бірақ баға бізге құм ба."
+        ]
+      ],
+      "expected_category": [
+        "price"
+      ],
+      "items": [
+        {
+          "category": "price",
+          "quote": "Салиметсіз бей үсінысыңыз ұнады, бірақ баға бізге құм ба.",
+          "evidence": [
+            0.0,
+            4.0
+          ]
+        }
+      ],
+      "objection_hit": true,
+      "reference_items": [
+        "price"
+      ],
+      "objection_hit_reference": true
+    },
+    {
+      "clip_id": "kk2",
+      "language": "kk",
+      "source": "macOS TTS Aru",
+      "detected_language": "kk",
+      "duration_s": 3.14,
+      "processing_s": 1.54,
+      "rtf": 0.49,
+      "reference": "Қазір уақыт жоқ, келесі айда хабарласайық.",
+      "hypothesis": "Қазір вақыт жоқ, келесайда хабарла сайық.",
+      "wer": 0.667,
+      "segments": [
+        [
+          0.0,
+          3.12,
+          "Қазір вақыт жоқ, келесайда хабарла сайық."
+        ]
+      ],
+      "expected_category": [
+        "timing"
+      ],
+      "items": [],
+      "objection_hit": false,
+      "reference_items": [
+        "timing"
+      ],
+      "objection_hit_reference": true
+    },
+    {
+      "clip_id": "kk3",
+      "language": "kk",
+      "source": "macOS TTS Aru",
+      "detected_language": "kk",
+      "duration_s": 3.76,
+      "processing_s": 1.62,
+      "rtf": 0.432,
+      "reference": "Бізге бұл жүйе қажет емес, бізде басқа компания бар.",
+      "hypothesis": "бізге бұл жиға жетемейс, бізге басқа кумпаниявар.",
+      "wer": 0.667,
+      "segments": [
+        [
+          0.0,
+          3.8,
+          "бізге бұл жиға жетемейс, бізге басқа кумпаниявар."
+        ]
+      ],
+      "expected_category": [
+        "competitor",
+        "no_need"
+      ],
+      "items": [],
+      "objection_hit": false,
+      "reference_items": [
+        "competitor"
+      ],
+      "objection_hit_reference": true
+    },
+    {
+      "clip_id": "mx1",
+      "language": "mixed",
+      "source": "macOS TTS Aru",
+      "detected_language": "kk",
+      "duration_s": 4.69,
+      "processing_s": 2.78,
+      "rtf": 0.594,
+      "reference": "Ұсыныс жақсы, но цена для нас высокая, жеңілдік бар ма?",
+      "hypothesis": "Қасыны шақсы, нул тенаде анас ұсуқая женелдің барма.",
+      "wer": 1.0,
+      "segments": [
+        [
+          0.0,
+          4.64,
+          "Қасыны шақсы, нул тенаде анас ұсуқая женелдің барма."
+        ]
+      ],
+      "expected_category": [
+        "price"
+      ],
+      "items": [],
+      "objection_hit": false,
+      "reference_items": [
+        "price"
+      ],
+      "objection_hit_reference": true
+    },
+    {
+      "clip_id": "mx2",
+      "language": "mixed",
+      "source": "macOS TTS Aru",
+      "detected_language": "ru",
+      "duration_s": 4.52,
+      "processing_s": 2.58,
+      "rtf": 0.57,
+      "reference": "Давайте созвонимся в пятницу, мен директормен сөйлесемін.",
+      "hypothesis": "Давайте созвонимся в пятницу Мин директор Минсю Илесимин.",
+      "wer": 0.571,
+      "segments": [
+        [
+          0.0,
+          4.52,
+          "Давайте созвонимся в пятницу Мин директор Минсю Илесимин."
+        ]
+      ],
+      "expected_category": [],
+      "items": [],
+      "objection_hit": true,
+      "reference_items": [],
+      "objection_hit_reference": true
+    },
+    {
+      "clip_id": "mx3",
+      "language": "mixed",
+      "source": "macOS TTS Aru",
+      "detected_language": "ru",
+      "duration_s": 4.77,
+      "processing_s": 2.61,
+      "rtf": 0.546,
+      "reference": "Бізде уже есть система у конкурента, сондықтан пока не нужно.",
+      "hypothesis": "Бездее уже есть система у конкурента, Сондртан пока не нужна.",
+      "wer": 0.3,
+      "segments": [
+        [
+          0.0,
+          4.24,
+          "Бездее уже есть система у конкурента, Сондртан пока не"
+        ],
+        [
+          4.24,
+          4.74,
+          "нужна."
+        ]
+      ],
+      "expected_category": [
+        "competitor",
+        "no_need"
+      ],
+      "items": [
+        {
+          "category": "competitor",
+          "quote": "Бездее уже есть система у конкурента, Сондртан пока не",
+          "evidence": [
+            0.0,
+            4.24
+          ]
+        }
+      ],
+      "objection_hit": true,
+      "reference_items": [
+        "competitor"
+      ],
+      "objection_hit_reference": true
+    }
+  ],
+  "skipped_without_consent": []
+}
