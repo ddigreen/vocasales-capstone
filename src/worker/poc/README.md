@@ -9,6 +9,9 @@ of detected objections to timestamps. Report: [`docs/pa2/F_poc_report.md`](../..
 - macOS for the synthetic clips (they use the built-in voices Milena and Aru). On other systems, use your
   own consented recordings (see below).
 
+We pin PyAV to 16.1.0 because 19.1.0 rejected the `metadata_errors` argument that
+`faster-whisper` passes to `av.open()` when reading the PT-05 audio clip.
+
 ## Run
 
 From the repository root:

@@ -88,3 +88,8 @@ and pushed components G and I with the account of Diasbek Amangeldiyev.
 
 Codex corrected the language label for kk2, distinguished the two Kazakh WER ranges,
 checked all 18 links and ran the repository tests on main at 0286291 (5 passed in 3.22s).
+
+## 2026-12-26. PA2 PyAV pin and test identifiers (OpenAI Codex)
+
+Codex pinned PyAV to 16.1.0 and clarified the test identifiers. In a fresh virtual environment,
+Codex generated nine synthetic clips and ran all five prototype tests. All passed, including PT-05.

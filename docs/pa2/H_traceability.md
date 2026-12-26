@@ -40,8 +40,9 @@ Every requirement has a backlog item and a test identifier.
 
 ## Test identifiers
 
-- `T-FR-nn` and `T-NFR-nn`: acceptance tests planned in the sprint of the linked backlog item; each implements the acceptance criterion in `docs/pa2/A_srs.md` word for word.
-- `PT-01` to `PT-05`: automated proof-of-concept tests that already run (`tests/python/test_speech_worker.py`):
+- `T-FR` and `T-NFR` identify planned acceptance tests for functional and non-functional requirements, respectively.
+  Each test will check the corresponding acceptance criterion in `docs/pa2/A_srs.md` during the sprint of the linked backlog item.
+- `PT` stands for prototype test. The automated tests `PT-01` through `PT-05` run in `tests/python/test_speech_worker.py`.
   PT-01 WER definition and normalization (NFR-4); PT-02 segment timestamp validation (FR-8);
   PT-03 RU/KK/mixed objection detection as drafts (FR-11, FR-13); PT-04 evidence anchoring (FR-11, NFR-5);
   PT-05 real-model transcription of a Russian clip (FR-8, NFR-3).
