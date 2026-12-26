@@ -17,7 +17,7 @@
 
 | Option | For | Against |
 |---|---|---|
-| A. Local Whisper-family model via faster-whisper (CTranslate2, int8) | Audio stays on the team's host (NFR-8); segment timestamps built in (FR-8); multilingual including Kazakh; open weights, no per-minute cost | Kazakh accuracy of small models is low (PoC: 69.6-73.9% WER); larger models are slower on CPU (R4) |
+| A. Local Whisper-family model via faster-whisper (CTranslate2, int8) | Audio stays on the team's host (NFR-8); segment timestamps built in (FR-8); multilingual including Kazakh; open weights, no per-minute cost | Kazakh WER was 69.6-73.9% in the first run and 65.2-78.3% in the [26 December 2026 run](../F_poc_report.md). Both exceeded the 30% limit (NFR-4). Larger models are slower on CPU (R4). |
 | B. Cloud ASR API (for example OpenAI whisper-1 at USD 0.006/min) | No local compute; simple integration | Recordings leave the controlled environment (conflicts with NFR-8 unless a data processing agreement exists); per-minute cost; whisper-1 shutdown announced for Feb 2027 (R8) |
 | C. A Kazakh-specific open model only | Possibly better Kazakh WER | Weak on Russian and code-switching; a second model needed anyway; less tooling for timestamps |
 
@@ -25,7 +25,7 @@
 
 Option A. The worker calls ASR through one interface, `AsrAdapter.transcribe(path, language)`, which
 returns a `Transcript` with validated segments and the model name. The language is passed from the
-upload (FR-6) because the PoC showed that automatic detection labelled a Kazakh clip as Persian.
+upload (FR-6) because the PoC showed that automatic detection labelled Kazakh clip `kk2` as Pashto (`ps`).
 Option C is kept as a candidate model **behind the same adapter**: in Sprint 1 (BL-07) the team compares
 whisper medium, large-v3-turbo and a Kazakh fine-tuned checkpoint on team recordings, and routes each
 language to the model that meets NFR-4 within NFR-3.

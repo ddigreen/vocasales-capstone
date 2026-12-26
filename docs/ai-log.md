@@ -83,3 +83,8 @@ Codex generated nine synthetic clips. PT-05 failed with PyAV 19.1.0, then all fi
 Requested by: Diasbek Amangeldiyev. Claude replaced the PA2 date estimated from the syllabus with the LMS deadline
 (25 December 2026), marked the later course dates as provisional, updated the PA2 index and, on request, committed
 and pushed components G and I with the account of Diasbek Amangeldiyev.
+
+## 2026-12-26. PA2 ADR-001 and PoC test status (OpenAI Codex)
+
+Codex corrected the language label for kk2, distinguished the two Kazakh WER ranges,
+checked all 18 links and ran the repository tests on main at 0286291 (5 passed in 3.22s).

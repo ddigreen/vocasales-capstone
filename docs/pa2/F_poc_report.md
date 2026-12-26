@@ -83,6 +83,11 @@ Part B ran `python -m pytest tests/python -q` in a temporary directory using the
 The output was `5 passed in 13.19s`. The test file is absent from commit `3344c28`, so a
 checkout of that commit alone cannot repeat the pytest step.
 
+[Commit 0286291](https://github.com/ddigreen/vocasales-capstone/commit/028629137802061685b292900f77bcc45056b433)
+added [the test suite](../../tests/python/test_speech_worker.py). On `main` at that commit,
+`python -m pytest tests/python -q` returned `5 passed in 3.22s` with PyAV 18.1.1.
+PT-05 used the local Whisper model and the synthetic Russian clip `ru1.wav`.
+
 | Test | What it checked |
 |---|---|
 | PT-01 | Word normalization, edit counts, corpus aggregation and empty references |
