@@ -72,3 +72,8 @@ synthetic tests from the acceptance criteria. No new inference run was performed
 Requested by: Diasbek Amangeldiyev. Claude checked the diagrams and ADR-002 against the SRS and the worker code,
 removed a wrong reference to NFR-3 from ADR-002 and, on request, committed and pushed both components with the
 account of Diasbek Amangeldiyev.
+
+## 2026-12-26. PA2 PoC tests and traceability (OpenAI Codex)
+
+Codex added PT-01 through PT-05 from the archive and checked all 29 traceability rows against the SRS and backlog.
+Codex generated nine synthetic clips. PT-05 failed with PyAV 19.1.0, then all five tests passed locally with PyAV 16.1.0.
