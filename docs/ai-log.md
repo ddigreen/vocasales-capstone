@@ -60,3 +60,9 @@ request, committed and pushed the correction and the backlog with the account of
 ## 2026-12-26. PA2 Speech Worker PoC (OpenAI Codex)
 
 Codex copied the worker and runner from the archive, generated nine synthetic clips and ran Whisper small locally in both modes. All five archived tests passed against the working copy in a temporary test directory. Kazakh WER was 78.3% in auto mode and 65.2% with a language hint. Both runs anchored 4 of 7 objections. Both measures missed their targets.
+
+## 2026-12-26. PA2 Component F (OpenAI Codex)
+
+Codex updated the PoC report from the two Part B result files in commit 3344c28,
+recalculated word errors and median processing factors, and distinguished the short
+synthetic tests from the acceptance criteria. No new inference run was performed.
