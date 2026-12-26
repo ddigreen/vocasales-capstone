@@ -77,3 +77,9 @@ account of Diasbek Amangeldiyev.
 
 Codex added PT-01 through PT-05 from the archive and checked all 29 traceability rows against the SRS and backlog.
 Codex generated nine synthetic clips. PT-05 failed with PyAV 19.1.0, then all five tests passed locally with PyAV 16.1.0.
+
+## 2026-12-26. Plan, standards mapping and PA2 index (Claude)
+
+Requested by: Diasbek Amangeldiyev. Claude replaced the PA2 date estimated from the syllabus with the LMS deadline
+(25 December 2026), marked the later course dates as provisional, updated the PA2 index and, on request, committed
+and pushed components G and I with the account of Diasbek Amangeldiyev.

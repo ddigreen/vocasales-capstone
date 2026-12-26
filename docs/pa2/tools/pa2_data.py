@@ -164,19 +164,20 @@ RISKS = [
 ]
 
 SPRINTS = [
- ("S0","Weeks 3-4, 21 Dec 2026 - 3 Jan 2027","PA2 package: SRS, backlog, risks, architecture, proof of concept","PA2 components A-I","-", "-"),
+ ("S0","Week 3, 21 - 25 Dec 2026","PA2 package: SRS, backlog, risks, architecture, proof of concept","PA2 components A-I","-", "-"),
  ("S1","Weeks 5-6, 4 - 17 Jan 2027","An authorized upload produces a stored transcript; Kazakh model decided","BL-01 - BL-07",None,SPRINT_CAPACITY),
  ("S2","Weeks 7-8, 18 - 31 Jan 2027","A reviewer sees evidence-linked draft findings and plays the evidence","BL-08 - BL-14",None,SPRINT_CAPACITY),
  ("S3","Weeks 9-10, 1 - 14 Feb 2027","Reviewed findings feed the dashboard and export; evaluation and deployment complete","BL-15 - BL-22",None,SPRINT_CAPACITY),
 ]
 
 MILESTONES = [
- ("M1","PA2 submission and design review","Week 4, by 3 Jan 2027 (confirm in LMS)"),
- ("M2","MTR: proof of concept and Sprint 1 progress","Week 5, 4 - 10 Jan 2027"),
- ("M3","PA3: implementation increment","Week 6, by 17 Jan 2027"),
- ("M4","PA4: testing and evaluation","Week 8, by 31 Jan 2027"),
- ("M5","Feature freeze","7 Feb 2027"),
- ("M6","ETR / final course defense","Week 10, 8 - 14 Feb 2027"),
+ ("M1","PA2 report and slides submitted","25 Dec 2026 (LMS deadline 25 Dec, 23:59)"),
+ ("M1a","PA2 design review","Date not confirmed"),
+ ("M2","MTR: proof of concept and Sprint 1 progress","Week 5, 4 - 10 Jan 2027 (provisional)"),
+ ("M3","PA3: implementation increment","Week 6, by 17 Jan 2027 (provisional)"),
+ ("M4","PA4: testing and evaluation","Week 8, by 31 Jan 2027 (provisional)"),
+ ("M5","Feature freeze","7 Feb 2027 (team target)"),
+ ("M6","ETR / final course defense","Week 10, 8 - 14 Feb 2027 (provisional)"),
 ]
 
 # requirement id -> architecture component(s)
