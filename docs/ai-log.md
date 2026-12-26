@@ -66,3 +66,9 @@ Codex copied the worker and runner from the archive, generated nine synthetic cl
 Codex updated the PoC report from the two Part B result files in commit 3344c28,
 recalculated word errors and median processing factors, and distinguished the short
 synthetic tests from the acceptance criteria. No new inference run was performed.
+
+## 2026-12-26. Architecture diagrams and ADR-002 (Claude)
+
+Requested by: Diasbek Amangeldiyev. Claude checked the diagrams and ADR-002 against the SRS and the worker code,
+removed a wrong reference to NFR-3 from ADR-002 and, on request, committed and pushed both components with the
+account of Diasbek Amangeldiyev.
