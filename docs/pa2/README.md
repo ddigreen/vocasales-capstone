@@ -6,7 +6,7 @@ Supervisor: Orynbek Alibek Sarsenbekuly. Repository: https://github.com/ddigreen
 | Component | File |
 |---|---|
 | A. Software requirements specification | [A_srs.md](A_srs.md), [A_requirements.csv](A_requirements.csv) |
-| B. Product backlog | [B_backlog.md](B_backlog.md), [B_backlog.csv](B_backlog.csv), YouTrack import [B_backlog_youtrack_import.csv](B_backlog_youtrack_import.csv) |
+| B. Product backlog | [B_backlog.md](B_backlog.md), [B_backlog.csv](B_backlog.csv), YouTrack import [B_backlog_youtrack_import.csv](B_backlog_youtrack_import.csv), [task board](https://sales-analytics-stt-team.youtrack.cloud/agiles/204-2/218-5) (access required) |
 | C. Risk register | [C_risk_register.md](C_risk_register.md), [C_risk_register.csv](C_risk_register.csv) |
 | D. Architecture diagrams | [D_architecture.md](D_architecture.md), [diagrams/](diagrams/) |
 | E. Architecture decision records | [E_adr/ADR-001](E_adr/ADR-001-local-asr-engine.md), [ADR-002](E_adr/ADR-002-job-queue-in-postgresql.md), [ADR-003](E_adr/ADR-003-mandatory-evidence-linking.md) |

@@ -88,7 +88,8 @@ with open(OUT / "B_backlog_youtrack_import.csv", "w", newline="", encoding="utf-
 by_pri = {p: (sum(1 for b in BACKLOG if b[3]==p), sum(b[4] for b in BACKLOG if b[3]==p)) for p in ["Must","Should","Could","Won't"]}
 b = f"""# Component B. Product Backlog
 
-Task board: YouTrack project "VocaSales Capstone" (separate from the diploma project). The import
+Task board: YouTrack project ["VocaSales Capstone" (VSCAP)](https://sales-analytics-stt-team.youtrack.cloud/agiles/204-2/218-5), separate from the diploma project;
+sign-in and project access are required. BL-01 to BL-26 are issues VSCAP-1 to VSCAP-26. The import
 file `docs/pa2/B_backlog_youtrack_import.csv` creates one issue per item; its summary starts with the backlog ID
 and its tags carry the requirement IDs. Machine-readable copy: `docs/pa2/B_backlog.csv`.
 
