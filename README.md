@@ -7,7 +7,80 @@ Capstone Project, group SE-2402, Astana IT University, academic year 2026-2027.
 Team: Dameli Taubasar, Diasbek Amangeldiyev, Nursultan Tursunbaev.
 Supervisor: Orynbek Alibek Sarsenbekuly.
 
+## Prototype
+
+![Call page: transcript, objections and the recording](docs/mtr/call-page.jpg)
+
+A sales representative uploads a call and links it to a deal. The Speech Worker turns the call into text on the
+same computer and finds objections and next actions. Each finding has a quote and its time in the recording. A
+person listens, then confirms, corrects or rejects it. The dashboard counts only findings that a person reviewed.
+
+### Requirements
+
+- Python 3.10 or newer, Node.js 20 or newer, PostgreSQL 14 or newer (`brew install postgresql@14`) or Docker.
+- About 1 GB of free disk space. The first transcription downloads the Whisper `small` model.
+- macOS for the synthetic demo calls. On another system, copy the folder `.local/demo_calls` from a teammate's Mac.
+
+### Install
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r src/requirements-dev.txt
+.venv/bin/python scripts/make_demo_calls.py
+```
+
+### Run
+
+```bash
+.venv/bin/python scripts/vocasales.py up
+```
+
+Open http://localhost:8000. In a second terminal, load the demo data. This takes about one minute:
+
+```bash
+.venv/bin/python scripts/vocasales.py seed
+```
+
+The first page lists the demo accounts. They are invented people. To start again with clean data, stop the
+program with Ctrl+C and run `.venv/bin/python scripts/vocasales.py reset`.
+
+The script keeps its own PostgreSQL in `.local/pg` on port 55432. It does not use other PostgreSQL servers on
+the computer.
+
+### PostgreSQL in Docker
+
+```bash
+docker compose up -d
+export VOCASALES_DATABASE_URL=postgresql://vocasales:vocasales@127.0.0.1:55433/vocasales
+```
+
+Then run the same commands.
+
+### Tests
+
+```bash
+.venv/bin/ruff check src tests scripts
+.venv/bin/python -m pytest tests
+```
+
+The system tests create a temporary PostgreSQL and delete it. To use a running server, set
+`VOCASALES_TEST_DATABASE_URL`.
+
+### Code
+
+| Folder | Content |
+|---|---|
+| `src/web` | Web App (React, TypeScript) |
+| `src/api` | API Service (FastAPI): sign-in, import, upload, review, dashboard, deletion |
+| `src/worker/speech_worker` | Speech Worker: job queue, transcription, objections, next actions, evidence |
+| `src/db/migrations` | PostgreSQL schema |
+| `src/common` | Settings, database connection, audio storage |
+| `demo` | Invented accounts, deals and call scripts |
+| `tests/python`, `tests/system` | Tests from PA2, tests of the whole system |
+
 ## Contents
+
+- [docs/mtr](docs/mtr): prototype demonstration: scenario, initial results, progress against the plan.
 
 - [docs/pa2](docs/pa2): PA2 package (requirements, plan and design). The components are added during the assignment.
 - [docs/pa2/A_srs.md](docs/pa2/A_srs.md): software requirements specification.

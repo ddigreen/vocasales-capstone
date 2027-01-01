@@ -27,3 +27,5 @@ build/
 coverage/
 *.log
 .DS_Store
+# Local demo: database files, audio and process logs
+.local/
