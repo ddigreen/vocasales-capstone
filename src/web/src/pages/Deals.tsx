@@ -1,13 +1,27 @@
+import { FileUp, Upload } from "lucide-react";
 import { type ChangeEvent, useState } from "react";
-import { type ApiError, type Deal, type ImportError, type Me, request } from "../api";
-import { day, label, money, plural } from "../format";
+import { type ApiError, type Deal, type Me, type Outcome, request } from "../api";
+import { day, money } from "../format";
 import { useData } from "../hooks";
-import { Notice, OutcomeTag } from "../parts/Bits";
+import { count, errorText, type Text, t } from "../i18n";
+import { Avatar, FindingChip, Notice, OutcomeTag } from "../parts/Bits";
+import { Tip } from "../parts/Tip";
+import type { UploadStart } from "../parts/UploadDialog";
 
-export function Deals({ me }: { me: Me }) {
+const TABS: [Outcome | "", Text][] = [["", "All"], ["lost", "Lost#many"], ["won", "Won#many"], ["open", "Open#many"]];
+
+interface Result {
+  rows: number;
+  created: number;
+  updated: number;
+  unchanged: number;
+}
+
+export function Deals({ me, onUpload }: { me: Me; onUpload: ((start: UploadStart) => void) | null }) {
   const { data: deals, error, reload } = useData<Deal[]>("/deals");
-  const [result, setResult] = useState<string | null>(null);
-  const [problem, setProblem] = useState<{ message: string; errors: ImportError[]; count: number } | null>(null);
+  const [outcome, setOutcome] = useState<Outcome | "">("");
+  const [result, setResult] = useState<Result | null>(null);
+  const [problem, setProblem] = useState<ApiError | null>(null);
   const [busy, setBusy] = useState(false);
 
   const load = async (e: ChangeEvent<HTMLInputElement>) => {
@@ -20,90 +34,118 @@ export function Deals({ me }: { me: Me }) {
     setResult(null);
     setProblem(null);
     try {
-      const r = await request<{ rows: number; created: number; updated: number; unchanged: number }>("/deals/import", { method: "POST", form });
-      setResult(`Read ${plural(r.rows, "deal")}: ${r.created} new, ${r.updated} updated, ${r.unchanged} without changes.`);
+      setResult(await request<Result>("/deals/import", { method: "POST", form }));
       reload();
     } catch (err) {
-      const e = err as ApiError;
-      setProblem({ message: e.message, errors: e.details.errors ?? [], count: e.details.error_count ?? 0 });
+      setProblem(err as ApiError);
     }
     setBusy(false);
   };
+  const withoutCall = (deals ?? []).find((d) => d.calls === 0);
+  const errors = problem?.details.errors ?? [];
+  const errorCount = problem?.details.error_count ?? 0;
+  const shown = (deals ?? []).filter((d) => !outcome || d.outcome === outcome);
 
   return (
     <>
       <div className="title-row">
-        <h1>Deals</h1>
+        <h1>{t("Deals")}</h1>
         {me.permissions.includes("deals.import") && (
-          <label className={`button primary ${busy ? "disabled" : ""}`}>
-            {busy ? "Importing" : "Import CSV from the CRM"}
+          <label className={`button primary ${busy ? "disabled" : ""}`} data-hint="import">
+            <FileUp size={18} aria-hidden="true" /> {t(busy ? "Importing" : "Import CSV from the CRM")}
             <input type="file" accept=".csv,text/csv" className="visually-hidden" onChange={(e) => void load(e)} disabled={busy} />
           </label>
         )}
       </div>
-      {error && <Notice tone="bad" action={<button onClick={reload}>Try again</button>}>{error.message}</Notice>}
-      {result && <Notice>{result}</Notice>}
+      {error && (
+        <Notice tone="bad" action={<button onClick={reload}>{t("Try again")}</button>}>
+          {error.text}
+        </Notice>
+      )}
+      {result && <Notice tone="good">{t("Read {deals}: {created} new, {updated} updated, {unchanged} without changes.", { ...result, deals: count(result.rows, "deal") })}</Notice>}
       {problem && (
         <Notice tone="bad">
-          <strong>{problem.message}</strong>
-          {problem.errors.length > 0 && (
+          <strong>{problem.text}</strong>
+          {errors.length > 0 && (
             <ul className="errors">
-              {problem.errors.slice(0, 8).map((e, i) => (
+              {errors.slice(0, 8).map((e, i) => (
                 <li key={i}>
-                  Line {e.line}, {e.field}: {e.message}
+                  {t("Line {line}, {field}: {message}", { line: e.line, field: e.field, message: errorText(e.code, e.message) })}
                 </li>
               ))}
-              {problem.count > 8 && <li>and {problem.count - 8} more</li>}
+              {errorCount > 8 && <li>{t("and {n} more", { n: errorCount - 8 })}</li>}
             </ul>
           )}
         </Notice>
       )}
       {deals && deals.length === 0 && (
-        <p className="empty">No deals yet. A sales manager imports them from a CSV file with the columns deal_id, representative, outcome, amount, currency and close_date.</p>
+        <div className="empty">
+          <p>{t("No deals yet. A sales manager imports them from a CSV file with the columns deal_id, representative, outcome, amount, currency and close_date.")}</p>
+        </div>
       )}
       {deals && deals.length > 0 && (
-        <div className="table-wrap">
-          <table className="list static">
-            <thead>
-              <tr>
-                <th>Deal</th>
-                <th>Outcome</th>
-                <th>Representative</th>
-                <th className="num">Amount</th>
-                <th>Close date</th>
-                <th className="num">Calls</th>
-                <th>Confirmed objections</th>
-              </tr>
-            </thead>
-            <tbody>
-              {deals.map((d) => (
-                <tr key={d.deal_id}>
-                  <td>{d.source_key}</td>
-                  <td>
-                    <OutcomeTag outcome={d.outcome} />
-                  </td>
-                  <td>{d.representative}</td>
-                  <td className="num">{money(d.amount, d.currency)}</td>
-                  <td>{day(d.close_date)}</td>
-                  <td className="num">{d.calls || <span className="muted">0</span>}</td>
-                  <td>
-                    {d.objections.length > 0 ? (
-                      <span className="counts">
-                        {d.objections.map((o) => (
-                          <span key={o}>
-                            <i className="dot objection" /> {label(o)}
-                          </span>
-                        ))}
-                      </span>
-                    ) : d.drafts > 0 ? (
-                      <span className="muted">{plural(d.drafts, "draft")} to review</span>
-                    ) : null}
-                  </td>
-                </tr>
+        <>
+          <div className="toolbar">
+            <div className="tabs" role="group" aria-label={t("Show deals")}>
+              {TABS.map(([key, name]) => (
+                <button key={key} aria-pressed={outcome === key} onClick={() => setOutcome(key)}>
+                  {t(name)} <span>{key ? deals.filter((d) => d.outcome === key).length : deals.length}</span>
+                </button>
               ))}
-            </tbody>
-          </table>
-        </div>
+            </div>
+          </div>
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>{t("Deal")}</th>
+                  <th>{t("Representative")}</th>
+                  <th className="num">{t("Amount")}</th>
+                  <th>{t("Close date")}</th>
+                  <th data-hint="deal-call">{t("Calls")}</th>
+                  <th>
+                    {t("Confirmed objections")} <Tip>{t("Reasons that a person heard in the recording and confirmed. Suggestions of the system are not shown as reasons.")}</Tip>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {shown.map((d) => (
+                  <tr key={d.deal_id}>
+                    <td>
+                      <strong>{d.source_key}</strong> <OutcomeTag outcome={d.outcome} />
+                    </td>
+                    <td>
+                      <span className="person">
+                        <Avatar name={d.representative} /> {d.representative}
+                      </span>
+                    </td>
+                    <td className="num">{money(d.amount, d.currency)}</td>
+                    <td>{day(d.close_date)}</td>
+                    <td>
+                      {d.calls > 0 ? (
+                        <a href={`#/calls?q=${encodeURIComponent(d.source_key)}`}>{count(d.calls, "call")}</a>
+                      ) : onUpload ? (
+                        <button data-hint={d === withoutCall ? "deal-upload" : undefined} onClick={() => onUpload({ deal: d.source_key })}>
+                          <Upload size={16} aria-hidden="true" /> {t("Upload")}
+                        </button>
+                      ) : (
+                        <span className="muted">{t("No call")}</span>
+                      )}
+                    </td>
+                    <td>
+                      <span className="chips">
+                        {d.objections.map((o) => (
+                          <FindingChip key={o} type="objection" category={o} />
+                        ))}
+                        {d.objections.length === 0 && d.drafts > 0 && <span className="to-review">{t("{n} to review", { n: d.drafts })}</span>}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
       )}
     </>
   );

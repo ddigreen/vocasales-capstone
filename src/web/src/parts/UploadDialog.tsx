@@ -1,16 +1,28 @@
+import { FileAudio, Upload, X } from "lucide-react";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { type ApiError, type Deal, request } from "../api";
-import { LANGUAGE, money, OUTCOME } from "../format";
+import { LANGUAGE, money, OUTCOME, tenths } from "../format";
 import { useData } from "../hooks";
+import { t } from "../i18n";
 import { Notice } from "./Bits";
+import { Tip } from "./Tip";
 
 const localNow = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16);
 
-export function UploadDialog({ onClose, onDone }: { onClose: () => void; onDone: (callId: string) => void }) {
+/** What is already known when the form opens: a dropped file or the deal of a table row. */
+export interface UploadStart {
+  file?: File;
+  deal?: string;
+}
+
+const nameOf = (file: File | undefined) => file?.name.replace(/\.[^.]+$/, "") ?? "";
+
+export function UploadDialog({ start, onClose, onDone }: { start: UploadStart; onClose: () => void; onDone: (callId: string) => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const { data: deals } = useData<Deal[]>("/deals");
-  const [file, setFile] = useState<File | null>(null);
-  const [recordingId, setRecordingId] = useState("");
+  const [file, setFile] = useState<File | null>(start.file ?? null);
+  const [recordingId, setRecordingId] = useState(nameOf(start.file));
+  const [deal, setDeal] = useState(start.deal ?? "");
   const [consent, setConsent] = useState(false);
   const [over, setOver] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -24,7 +36,7 @@ export function UploadDialog({ onClose, onDone }: { onClose: () => void; onDone:
     if (!chosen) return;
     setFile(chosen);
     setError(null);
-    setRecordingId(chosen.name.replace(/\.[^.]+$/, ""));
+    setRecordingId(nameOf(chosen));
   };
 
   const submit = async (e: FormEvent<HTMLFormElement>) => {
@@ -48,7 +60,12 @@ export function UploadDialog({ onClose, onDone }: { onClose: () => void; onDone:
   return (
     <dialog ref={dialog} className="upload" onClose={onClose} aria-labelledby="upload-title">
       <form onSubmit={(e) => void submit(e)}>
-        <h2 id="upload-title">Upload a call</h2>
+        <div className="title-row">
+          <h2 id="upload-title">{t("Upload a call")}</h2>
+          <button type="button" className="icon" onClick={() => dialog.current?.close()} aria-label={t("Close")} title={t("Close")}>
+            <X size={20} aria-hidden="true" />
+          </button>
+        </div>
         <label
           className={`drop ${over ? "over" : ""} ${file ? "filled" : ""}`}
           onDragOver={(e) => {
@@ -63,78 +80,84 @@ export function UploadDialog({ onClose, onDone }: { onClose: () => void; onDone:
           }}
         >
           <input type="file" accept=".wav,.mp3,audio/wav,audio/mpeg" onChange={(e) => choose(e.target.files?.[0])} />
+          {file ? <FileAudio size={28} aria-hidden="true" /> : <Upload size={28} aria-hidden="true" />}
           {file ? (
             <>
               <strong>{file.name}</strong>
-              <span>{(file.size / 1024 / 1024).toFixed(1)} MB. Click to choose another file.</span>
+              <span>{t("{size} MB. Press to choose another file.", { size: tenths(file.size / 1024 / 1024) })}</span>
             </>
           ) : (
             <>
-              <strong>Choose a recording or drop it here</strong>
-              <span>WAV or MP3, up to 50 MB and 30 minutes</span>
+              <strong>{t("Choose a recording or drop it here")}</strong>
+              <span>{t("WAV or MP3, up to 50 MB and 30 minutes")}</span>
             </>
           )}
         </label>
 
         <label>
-          Deal
-          <select name="deal_id" required defaultValue="">
+          {t("Deal")}
+          <select name="deal_id" required value={deals ? deal : ""} onChange={(e) => setDeal(e.target.value)}>
             <option value="" disabled>
-              {deals ? "Choose the deal this call belongs to" : "Loading deals"}
+              {t(deals ? "Choose the deal this call belongs to" : "Loading deals")}
             </option>
             {deals?.map((d) => (
               <option key={d.deal_id} value={d.source_key}>
-                {d.source_key}, {OUTCOME[d.outcome].toLowerCase()}, {money(d.amount, d.currency)}
+                {d.source_key}, {t(OUTCOME[d.outcome]).toLowerCase()}, {money(d.amount, d.currency)}
               </option>
             ))}
           </select>
         </label>
 
         <fieldset>
-          <legend>Spoken language</legend>
+          <legend>{t("Spoken language")}</legend>
           <div className="choices">
             {(["ru", "kk", "mixed"] as const).map((code) => (
               <label key={code}>
-                <input type="radio" name="language" value={code} required /> {LANGUAGE[code]}
+                <input type="radio" name="language" value={code} required /> {t(LANGUAGE[code])}
               </label>
             ))}
           </div>
         </fieldset>
 
         <div className="two">
-          <label>
-            Recording ID
-            <input name="recording_id" value={recordingId} onChange={(e) => setRecordingId(e.target.value)} required maxLength={100} />
+          <label htmlFor="recording-id">
+            <span>
+              {t("Recording ID")}{" "}
+              <Tip>{t("The name of the recording in your phone system. It stops the same call from being uploaded twice.")}</Tip>
+            </span>
+            <input id="recording-id" name="recording_id" value={recordingId} onChange={(e) => setRecordingId(e.target.value)} required maxLength={100} />
           </label>
           <label>
-            Date and time of the call
+            {t("Date and time of the call")}
             <input name="recorded_at" type="datetime-local" required max={localNow()} defaultValue={localNow()} />
           </label>
         </div>
 
         <fieldset>
-          <legend>Consent</legend>
+          <legend>
+            {t("Consent")} <Tip>{t("A call without a consent record is not accepted.")}</Tip>
+          </legend>
           <label className="check">
             <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} required />
-            Every speaker agreed to the recording and its analysis
+            {t("Every speaker agreed to the recording and its analysis")}
           </label>
           <label>
-            Where the consent is kept
-            <input name="consent_ref" placeholder="For example: consent form 14, 20 Dec 2026" required />
+            {t("Where the consent is kept")}
+            <input name="consent_ref" placeholder={t("For example: consent form 14, 20 Dec 2026")} required />
           </label>
           <label className="check">
             <input type="checkbox" name="is_synthetic" value="true" />
-            This is synthetic speech or a role-play, not a real customer
+            {t("This is synthetic speech or a role-play, not a real customer")}
           </label>
         </fieldset>
 
-        {error && <Notice tone="bad">{error.message}</Notice>}
+        {error && <Notice tone="bad">{error.text}</Notice>}
         <div className="buttons">
           <button type="button" onClick={() => dialog.current?.close()}>
-            Cancel
+            {t("Cancel")}
           </button>
           <button className="primary" disabled={busy || !file}>
-            {busy ? "Uploading" : "Upload"}
+            {t(busy ? "Uploading" : "Upload")}
           </button>
         </div>
       </form>

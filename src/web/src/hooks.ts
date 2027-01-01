@@ -74,6 +74,11 @@ export function usePlayer(src: string | null) {
   const pending = useRef<{ from: number; to?: number } | null>(null);
   const [time, setTime] = useState(0);
   const [playing, setPlaying] = useState(false);
+  const [rate, setRate] = useState(1);
+
+  useEffect(() => {
+    if (ref.current) ref.current.playbackRate = rate;
+  }, [rate, playing]);
 
   useEffect(() => {
     if (!playing) return;
@@ -138,5 +143,5 @@ export function usePlayer(src: string | null) {
       if (wanted) play(wanted.from, wanted.to);
     },
   };
-  return { time, playing, play, seek, toggle, audioProps };
+  return { time, playing, rate, setRate, play, seek, toggle, audioProps };
 }

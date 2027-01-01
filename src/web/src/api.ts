@@ -1,5 +1,7 @@
 // Typed access to the API Service. Every change carries a header that other sites cannot send (CSRF).
 
+import { errorText } from "./i18n";
+
 export type Role = "representative" | "manager" | "analyst" | "administrator";
 export type Language = "ru" | "kk" | "mixed";
 export type Outcome = "won" | "lost" | "open";
@@ -55,6 +57,10 @@ export interface CallRow {
   objections: number;
   actions: number;
   drafts: number;
+  marks: { type: Finding["type"]; category: string; status: FindingStatus; start_s: number | null; end_s: number | null }[];
+  /** Only in the list: a short waveform and the first segment that contains the search words. */
+  outline?: number[] | null;
+  hit: { text: string; start_s: number; end_s: number } | null;
 }
 
 export interface Segment {
@@ -108,6 +114,16 @@ export interface Dashboard {
   deals: { total: number; won: number; lost: number; open: number; with_calls: number; win_rate: number | null };
   objections: { category: string; lost: number; won: number; open: number; findings: number }[];
   quotes: Quote[];
+  lost_deals: {
+    deal: string;
+    amount: number;
+    currency: string;
+    close_date: string;
+    representative: string;
+    call_id: string | null;
+    reasons: string[];
+    drafts: number;
+  }[];
   explained_losses: number;
   drafts: number;
   representatives: { user_id: number; full_name: string }[];
@@ -124,10 +140,12 @@ export interface SystemStatus {
 export interface ImportError {
   line: number;
   field: string;
+  code: string;
   message: string;
 }
 
 export interface Records {
+  retention_days: number | null;
   calls: {
     call_id: string;
     deal: string;
@@ -147,6 +165,11 @@ export class ApiError extends Error {
     readonly details: { field?: string; errors?: ImportError[]; error_count?: number } = {},
   ) {
     super(message);
+  }
+
+  /** The message in the language of the interface. */
+  get text() {
+    return errorText(this.code, this.message);
   }
 }
 

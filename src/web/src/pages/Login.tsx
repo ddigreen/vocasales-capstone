@@ -1,21 +1,25 @@
+import { ArrowRight } from "lucide-react";
 import { type FormEvent, useEffect, useState } from "react";
 import { type ApiError, type DemoAccount, type Role, request } from "../api";
 import { ROLE } from "../format";
-import { Mark, Notice } from "../parts/Bits";
+import { type Text, t } from "../i18n";
+import { Avatar, LanguageSwitch, Mark, Notice } from "../parts/Bits";
 
-const CAN: Record<Role, string> = {
-  representative: "Uploads calls and reviews own calls",
-  manager: "Reviews the team's calls, imports deals",
-  analyst: "Reads the dashboard and exports it",
-  administrator: "Deletes recordings, cannot open a call",
+const CAN: Record<Role, Text> = {
+  representative: "Uploads calls, reviews own calls",
+  manager: "Reviews the team's calls",
+  analyst: "Reads and exports the numbers",
+  administrator: "Deletes recordings",
 };
 
 // A fixed outline for the sign-in picture. It is decoration, not a real recording.
-const BARS = [3, 6, 11, 18, 14, 8, 5, 12, 22, 30, 24, 17, 9, 4, 7, 15, 27, 36, 31, 20, 12, 6, 4, 9, 19, 28, 23, 13, 7, 5, 10, 16, 21, 14, 8, 4];
+const PHRASE = [8, 20, 34, 52, 38, 24, 12, 30, 58, 74, 60, 42, 22, 10, 16, 36, 66, 90, 100, 84, 92, 70, 48, 64, 40, 18, 9, 22, 46, 70, 56, 32, 16, 10, 26, 44, 60, 36, 20, 12];
+const BARS = [...PHRASE, ...PHRASE.slice(4, 30).reverse()];
+const QUOTED = [14, 26];
 
 export function Login({ onSignedIn }: { onSignedIn: () => void }) {
-  const [accounts, setAccounts] = useState<DemoAccount[]>([]);
-  const [error, setError] = useState<string | null>(null);
+  const [accounts, setAccounts] = useState<DemoAccount[] | null>(null);
+  const [error, setError] = useState<ApiError | null>(null);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
@@ -29,7 +33,7 @@ export function Login({ onSignedIn }: { onSignedIn: () => void }) {
       await request(path, { method: "POST", json: body });
       onSignedIn();
     } catch (e) {
-      setError((e as ApiError).message);
+      setError(e as ApiError);
       setBusy(false);
     }
   };
@@ -38,61 +42,82 @@ export function Login({ onSignedIn }: { onSignedIn: () => void }) {
     const form = new FormData(e.currentTarget);
     void enter("/auth/login", { email: form.get("email"), password: form.get("password") });
   };
+  if (accounts === null) return null;
+
+  const form = (
+    <form onSubmit={submit}>
+      <label>
+        {t("Email")}
+        <input name="email" type="email" autoComplete="username" required />
+      </label>
+      <label>
+        {t("Password")}
+        <input name="password" type="password" autoComplete="current-password" required />
+      </label>
+      <button className="primary" disabled={busy}>
+        {t("Sign in")}
+      </button>
+    </form>
+  );
 
   return (
     <div className="login">
-      <section className="login-story">
-        <p className="brand">
-          <Mark /> VocaSales
-        </p>
-        <h1>Hear why the deal was lost.</h1>
-        <p>VocaSales turns a sales call into text, finds the customer's objection and takes you to the second it was said.</p>
+      <section className="story">
+        <div className="story-top">
+          <p className="brand">
+            <Mark /> VocaSales
+          </p>
+          <LanguageSwitch />
+        </div>
+        <div>
+          <h1>{t("Hear why the deal was lost")}</h1>
+          <p>{t("VocaSales turns a sales call into text, finds the customer's objection and plays the second it was said.")}</p>
+        </div>
         <figure aria-hidden="true">
-          <div className="login-bars">
+          <blockquote lang="ru">
+            Программа нам понравилась, но для нас это <mark>слишком дорого</mark>.
+          </blockquote>
+          <div className="story-wave">
             {BARS.map((h, i) => (
-              <i key={i} className={i >= 15 && i <= 21 ? "hit" : undefined} style={{ height: `${h * 2.4}px` }} />
+              <i key={i} className={i >= QUOTED[0]! && i <= QUOTED[1]! ? "hit" : undefined} style={{ height: `${h}%` }} />
             ))}
           </div>
-          <figcaption lang="ru">
-            <span>0:07</span> Программа нам понравилась, но для нас это слишком дорого.
-          </figcaption>
         </figure>
       </section>
-      <section className="login-form">
-        {error && <Notice tone="bad">{error}</Notice>}
-        {accounts.length > 0 && (
-          <div className="accounts">
-            <h2>Demo accounts</h2>
-            <p className="muted">Invented people. Each role sees a different part of the system.</p>
+      <section className="enter">
+        {error && <Notice tone="bad">{error.text}</Notice>}
+        {accounts.length > 0 ? (
+          <>
+            <h2>{t("Choose who you are")}</h2>
+            <p className="muted">{t("These are demo accounts of invented people. Each role sees a different part of the system.")}</p>
             <ul>
               {accounts.map((a) => (
                 <li key={a.email}>
                   <button disabled={busy} onClick={() => void enter("/auth/demo-login", { email: a.email })}>
-                    <strong>{a.full_name}</strong>
+                    <Avatar name={a.full_name} large />
                     <span>
-                      {ROLE[a.role]}, {a.team_name}
+                      <strong>{a.full_name}</strong>
+                      <span>
+                        {t(ROLE[a.role])}, {a.team_name}
+                      </span>
+                      <small>{t(CAN[a.role])}</small>
                     </span>
-                    <small>{CAN[a.role]}</small>
+                    <ArrowRight size={18} aria-hidden="true" />
                   </button>
                 </li>
               ))}
             </ul>
-          </div>
+            <details>
+              <summary>{t("Sign in with a password")}</summary>
+              {form}
+            </details>
+          </>
+        ) : (
+          <>
+            <h2>{t("Sign in")}</h2>
+            {form}
+          </>
         )}
-        <form onSubmit={submit}>
-          <h2>Sign in with a password</h2>
-          <label>
-            Email
-            <input name="email" type="email" autoComplete="username" required />
-          </label>
-          <label>
-            Password
-            <input name="password" type="password" autoComplete="current-password" required />
-          </label>
-          <button className="primary" disabled={busy}>
-            Sign in
-          </button>
-        </form>
       </section>
     </div>
   );
