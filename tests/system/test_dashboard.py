@@ -63,6 +63,15 @@ def test_dashboard_matches_hand_counted_values(filled, query, total, won, lost, 
     assert data["deals"]["win_rate"] == expected_rate
 
 
+def test_each_lost_deal_has_its_reason_or_none(filled):
+    lost = {d["deal"]: d for d in filled.get("/api/dashboard").json()["lost_deals"]}
+    assert len(lost) == 11
+    assert {deal: d["reasons"] for deal, d in lost.items() if d["reasons"]} == {
+        "L-1": ["price"], "L-2": ["competitor"], "L-6": ["price"]}
+    assert lost["L-7"]["call_id"] and not lost["L-7"]["reasons"]  # its only objection was rejected
+    assert lost["L-3"]["call_id"] is None
+
+
 def test_empty_selection_is_not_available_instead_of_zero(filled):
     assert filled.get("/api/dashboard", params={"from": "2030-01-01"}).json()["deals"]["win_rate"] is None
     assert filled.get("/api/dashboard", params={"outcome": "open"}).json()["deals"]["win_rate"] is None

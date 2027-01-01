@@ -28,6 +28,7 @@ from .waveform import waveform_peaks
 
 log = logging.getLogger("speech_worker")
 MAX_ATTEMPTS = 3  # the first run and two automatic retries (FR-7)
+RETENTION_CHECK_SECONDS = 30
 
 
 class LeaseLost(RuntimeError):
@@ -216,10 +217,31 @@ class JobRunner:
                          "ON CONFLICT (worker_id) DO UPDATE SET last_seen = now(), model_name = excluded.model_name",
                          (self.worker_id, self.asr.model_name))
 
+    def expire_calls(self) -> int:
+        """Hide calls that are older than the retention period of their team and queue their deletion (FR-18)."""
+        with connect(self.database_url) as conn:
+            return conn.execute(
+                """
+                WITH expired AS (
+                    UPDATE calls c SET deleted_at = now() FROM deals d JOIN teams t USING (team_id)
+                    WHERE d.deal_id = c.deal_id AND c.deleted_at IS NULL
+                      AND c.created_at < now() - make_interval(days => t.retention_days)
+                    RETURNING c.call_id, d.team_id
+                ), queued AS (
+                    INSERT INTO jobs (call_id, kind) SELECT call_id, 'delete' FROM expired
+                )
+                INSERT INTO audit_log (team_id, action, entity, entity_id)
+                SELECT team_id, 'call.retention_expired', 'call', call_id::text FROM expired
+                """).rowcount
+
     def run_forever(self, poll_seconds: float, stop: threading.Event) -> None:
+        next_check = 0.0
         while not stop.is_set():
             try:
                 self.heartbeat()
+                if time.monotonic() >= next_check:
+                    self.expire_calls()
+                    next_check = time.monotonic() + RETENTION_CHECK_SECONDS
                 if self.run_once():
                     continue
             except Exception:  # for example, the database restarts: keep the worker alive and try again

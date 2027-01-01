@@ -125,3 +125,29 @@ def test_language_hint(upload, worker):
         asr = FakeAsr()
         worker(asr).run_once()
         assert asr.language == hint
+
+
+def test_the_worker_loop_survives_an_error_and_removes_expired_calls(processed_call, worker, db, settings):
+    processed_call()
+    db("UPDATE calls SET created_at = now() - interval '40 days'")
+    db("UPDATE teams SET retention_days = 30")
+    runner, stop, beat = worker(), threading.Event(), []
+    heartbeat = runner.heartbeat
+
+    def fail_once():
+        beat.append(1)
+        if len(beat) == 1:
+            raise OSError("the database restarts")
+        heartbeat()
+
+    runner.heartbeat = fail_once
+    loop = threading.Thread(target=runner.run_forever, args=(0.01, stop))
+    loop.start()
+    deadline = time.monotonic() + 10
+    while time.monotonic() < deadline and any(p.is_file() for p in settings.storage_dir.rglob("*")):
+        time.sleep(0.02)
+    stop.set()
+    loop.join(timeout=5)
+    assert not loop.is_alive()
+    assert not any(p.is_file() for p in settings.storage_dir.rglob("*"))
+    assert db("SELECT count(*) AS n FROM transcripts")[0]["n"] == 0

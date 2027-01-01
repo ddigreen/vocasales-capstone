@@ -74,13 +74,24 @@ def dashboard(conn, user: User, filters: Filters) -> dict:
         SELECT count(DISTINCT deal_id) FILTER (WHERE outcome = 'lost' AND {_ACCEPTED}) AS explained_losses,
                count(*) FILTER (WHERE status = 'draft') AS drafts FROM reviewed""", params).fetchone()
 
+    lost_deals = conn.execute(base + f"""
+        SELECT f.source_key AS deal, f.amount::float8 AS amount, f.currency, f.close_date, p.full_name AS representative,
+               (SELECT c.call_id FROM calls c WHERE c.deal_id = f.deal_id AND c.deleted_at IS NULL
+                ORDER BY EXISTS (SELECT 1 FROM reviewed r WHERE r.call_id = c.call_id AND {_ACCEPTED}) DESC, c.created_at
+                LIMIT 1) AS call_id,
+               ARRAY(SELECT DISTINCT category FROM reviewed r WHERE r.deal_id = f.deal_id AND {_ACCEPTED}) AS reasons,
+               (SELECT count(*) FROM reviewed r WHERE r.deal_id = f.deal_id AND type = 'objection'
+                AND status = 'draft') AS drafts
+        FROM filtered f JOIN users p ON p.user_id = f.representative_id
+        WHERE f.outcome = 'lost' ORDER BY f.close_date, f.source_key""", params).fetchall()
+
     quotes = conn.execute(base + f"""
         SELECT r.finding_id, r.call_id, r.source_key AS deal, r.outcome, r.language, r.category, e.quote,
                min(s.start_s) AS start_s, max(s.end_s) AS end_s
         FROM reviewed r JOIN evidence e USING (finding_id) JOIN segments s USING (segment_id)
         WHERE {_ACCEPTED} GROUP BY 1, 2, 3, 4, 5, 6, 7
         ORDER BY (r.outcome = 'lost') DESC, r.source_key, start_s""", params).fetchall()
-    return {"deals": deals, "objections": objections, "quotes": quotes, **review}
+    return {"deals": deals, "objections": objections, "quotes": quotes, "lost_deals": lost_deals, **review}
 
 
 def data_version(conn, user: User) -> str:

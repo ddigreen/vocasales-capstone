@@ -1,9 +1,11 @@
 from __future__ import annotations
 
+from typing import Optional
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Request
 from psycopg.types.json import Jsonb
+from pydantic import BaseModel, Field
 
 from ..auth.security import User, require
 from ..errors import not_found
@@ -23,7 +25,26 @@ def list_records(request: Request, user: User = Depends(require("records.manage"
             "SELECT a.audit_id, a.created_at, a.action, a.entity, a.entity_id, u.full_name AS actor "
             "FROM audit_log a LEFT JOIN users u ON u.user_id = a.actor_id "
             "WHERE a.team_id = %s ORDER BY a.audit_id DESC LIMIT 50", (user.team_id,)).fetchall()
-    return {"calls": calls, "audit": audit}
+        team = conn.execute("SELECT retention_days FROM teams WHERE team_id = %s", (user.team_id,)).fetchone()
+    return {"calls": calls, "audit": audit, **team}
+
+
+class Retention(BaseModel):
+    days: Optional[int] = Field(ge=1, le=3650)
+
+
+@router.put("/retention", status_code=204)
+def set_retention(body: Retention, request: Request, user: User = Depends(require("records.manage"))) -> None:
+    """Set how long recordings are kept. The Speech Worker deletes older ones within a minute."""
+    with request.app.state.pool.connection() as conn:
+        old = conn.execute("SELECT retention_days FROM teams WHERE team_id = %s FOR UPDATE", (user.team_id,)).fetchone()
+        if old["retention_days"] == body.days:
+            return
+        conn.execute("UPDATE teams SET retention_days = %s WHERE team_id = %s", (body.days, user.team_id))
+        conn.execute("INSERT INTO audit_log (team_id, actor_id, action, entity, entity_id, details) "
+                     "VALUES (%s, %s, 'retention.changed', 'team', %s, %s)",
+                     (user.team_id, user.user_id, str(user.team_id),
+                      Jsonb({"days": [old["retention_days"], body.days]})))
 
 
 @router.delete("/calls/{call_id}", status_code=202)

@@ -1,10 +1,12 @@
-"""Call list, call page data, audio playback and transcript versions (FR-7, FR-8, FR-10, FR-14)."""
+"""Call list with search, call page data, audio playback and transcript versions (FR-7, FR-8, FR-10, FR-14, FR-16)."""
 
 from __future__ import annotations
 
+from datetime import date
+from typing import Literal, Optional
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, Query, Request
 from fastapi.responses import FileResponse
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel, Field
@@ -14,37 +16,88 @@ from ..errors import not_found, problem
 
 router = APIRouter(prefix="/api/calls")
 
+# The database compares text byte by byte, so Russian and Kazakh letters need the ICU rules to ignore case.
+_PLAIN = """replace(lower({} COLLATE "und-x-icu"), 'ё', 'е')"""
+
 _LIST = """
     SELECT c.call_id, c.recording_id, c.language, c.is_synthetic, c.recorded_at, c.duration_s, c.transcript_check,
            c.created_at, d.source_key AS deal, d.outcome, d.amount::float8 AS amount, d.currency,
            r.full_name AS representative, j.job_id, j.status, j.attempts, j.progress, j.error,
-           coalesce(n.objections, 0) AS objections, coalesce(n.actions, 0) AS actions, coalesce(n.drafts, 0) AS drafts
+           coalesce(n.objections, 0) AS objections, coalesce(n.actions, 0) AS actions, coalesce(n.drafts, 0) AS drafts,
+           coalesce(n.marks, '[]') AS marks, h.hit
     FROM calls c JOIN deals d USING (deal_id) JOIN users r ON r.user_id = d.representative_id
     JOIN LATERAL (SELECT * FROM jobs WHERE call_id = c.call_id AND kind = 'transcribe'
                   ORDER BY created_at DESC LIMIT 1) j ON true
     LEFT JOIN LATERAL (
         SELECT count(*) FILTER (WHERE f.type = 'objection' AND f.status <> 'rejected') AS objections,
                count(*) FILTER (WHERE f.type = 'action' AND f.status <> 'rejected') AS actions,
-               count(*) FILTER (WHERE f.status = 'draft') AS drafts
-        FROM findings f JOIN transcripts t USING (transcript_id) WHERE t.call_id = c.call_id) n ON true
+               count(*) FILTER (WHERE f.status = 'draft') AS drafts,
+               jsonb_agg(jsonb_build_object('type', f.type, 'category', f.category, 'status', f.status,
+                                            'start_s', e.start_s, 'end_s', e.end_s) ORDER BY e.start_s)
+                   FILTER (WHERE f.status <> 'rejected') AS marks
+        FROM findings f JOIN transcripts t USING (transcript_id)
+        LEFT JOIN LATERAL (SELECT min(s.start_s) AS start_s, max(s.end_s) AS end_s FROM evidence
+                           JOIN segments s USING (segment_id) WHERE finding_id = f.finding_id) e ON true
+        WHERE t.call_id = c.call_id) n ON true
+    LEFT JOIN LATERAL (
+        SELECT jsonb_build_object('text', s.text, 'start_s', s.start_s, 'end_s', s.end_s) AS hit
+        FROM segments s WHERE s.transcript_id = (SELECT transcript_id FROM transcripts WHERE call_id = c.call_id
+                                                 ORDER BY version DESC LIMIT 1)
+          AND {text} LIKE %(words)s ORDER BY s.idx LIMIT 1) h ON %(words)s::text IS NOT NULL
     WHERE c.deleted_at IS NULL AND {scope} {extra}
     ORDER BY c.created_at DESC
 """
 
 
+# Kazakhstan has one time zone, UTC+5, so a call belongs to the same day for every user.
+_FILTERS = """
+    AND (%(words)s::text IS NULL OR h.hit IS NOT NULL OR lower(d.source_key) LIKE %(words)s)
+    AND (%(date_from)s::date IS NULL OR (c.recorded_at AT TIME ZONE INTERVAL '5 hours')::date >= %(date_from)s)
+    AND (%(date_to)s::date IS NULL OR (c.recorded_at AT TIME ZONE INTERVAL '5 hours')::date <= %(date_to)s)
+    AND (%(language)s::text IS NULL OR c.language = %(language)s)
+    AND (%(status)s::text IS NULL OR j.status = %(status)s)
+"""
+_OUTLINE_BARS = 72
+
+
+def _like(words: Optional[str]) -> Optional[str]:
+    """The search words as a LIKE pattern in which %, _ and \\ are ordinary characters."""
+    plain = " ".join((words or "").lower().replace("ё", "е").split())
+    for special in ("\\", "%", "_"):
+        plain = plain.replace(special, "\\" + special)
+    return f"%{plain}%" if plain else None
+
+
+def _outline(peaks: Optional[list[float]]) -> Optional[list[float]]:
+    """A short version of the waveform for the list."""
+    if not peaks:
+        return None
+    step = max(1, len(peaks) // _OUTLINE_BARS)
+    return [max(peaks[i:i + step]) for i in range(0, len(peaks) - step + 1, step)]
+
+
 @router.get("")
-def list_calls(request: Request, user: User = Depends(require("calls.read"))) -> list[dict]:
+def list_calls(request: Request, q: Optional[str] = Query(None, max_length=100),
+               date_from: Optional[date] = Query(None, alias="from"), date_to: Optional[date] = Query(None, alias="to"),
+               language: Optional[Literal["ru", "kk", "mixed"]] = None,
+               status: Optional[Literal["queued", "processing", "completed", "failed"]] = None,
+               user: User = Depends(require("calls.read"))) -> list[dict]:
+    """Calls in the user's scope. `q` finds words in the newest transcript or a deal ID (FR-16)."""
     scope, params = deal_scope(user)
+    params |= {"words": _like(q), "date_from": date_from, "date_to": date_to, "language": language, "status": status}
     with request.app.state.pool.connection() as conn:
-        return conn.execute(_LIST.format(scope=scope, extra=""), params).fetchall()
+        rows = conn.execute(_LIST.format(scope=scope, extra=_FILTERS, text=_PLAIN.format("s.text")), params).fetchall()
+        outlines = {r["call_id"]: _outline(r["waveform"]) for r in conn.execute(
+            "SELECT call_id, waveform FROM calls WHERE call_id = ANY(%s)", ([r["call_id"] for r in rows],))}
+    return [{**r, "outline": outlines.get(r["call_id"])} for r in rows]
 
 
 @router.get("/{call_id}")
 def call_page(call_id: UUID, request: Request, user: User = Depends(require("calls.read"))) -> dict:
     scope, params = deal_scope(user)
     with request.app.state.pool.connection() as conn:
-        call = conn.execute(_LIST.format(scope=scope, extra="AND c.call_id = %(call)s"),
-                            {"call": call_id, **params}).fetchone()
+        call = conn.execute(_LIST.format(scope=scope, extra="AND c.call_id = %(call)s", text=_PLAIN.format("s.text")),
+                            {"call": call_id, "words": None, **params}).fetchone()
         if call is None:
             raise not_found()
         call["waveform"] = conn.execute("SELECT waveform FROM calls WHERE call_id = %s",

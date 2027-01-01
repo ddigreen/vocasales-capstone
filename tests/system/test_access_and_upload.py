@@ -1,8 +1,12 @@
 """Roles, scope, upload rules and CSV import (FR-1 to FR-6, NFR-8)."""
 
+from dataclasses import replace
+
 import pytest
 from conftest import deals_csv, wav_bytes
 from fastapi.testclient import TestClient
+
+from api.main import create_app
 
 ROLES = {"arman": "representative", "saule": "manager", "timur": "analyst", "olga": "administrator"}
 
@@ -33,6 +37,7 @@ def test_every_route_needs_a_session(app):
     ("GET", "/api/dashboard", {"manager", "analyst"}),
     ("GET", "/api/dashboard/export.csv", {"analyst"}),
     ("GET", "/api/records", {"administrator"}),
+    ("PUT", "/api/records/retention", {"administrator"}),
     ("DELETE", "/api/records/calls/00000000-0000-0000-0000-000000000000", {"administrator"}),
 ])
 def test_permission_matrix(sign_in, method, path, allowed):
@@ -142,3 +147,25 @@ def test_import_of_a_wrong_file(sign_in, content, code):
     response = sign_in("saule").post("/api/deals/import", files={"file": ("d.csv", content)})
     assert response.status_code == 422
     assert response.json()["detail"]["errors"][0]["code"] == code
+
+
+# The sign-in without a password is for the demonstration only.
+def test_demo_sign_in_works_only_in_demo_mode_and_only_for_demo_accounts(app, settings, db):
+    db("UPDATE users SET is_demo = true WHERE email = 'arman@example.test'")
+    headers, arman, saule = {"X-Requested-With": "vocasales"}, {"email": "arman@example.test"}, {"email": "saule@example.test"}
+    normal = TestClient(app, headers=headers)
+    assert normal.get("/api/auth/demo-accounts").json() == []
+    assert normal.post("/api/auth/demo-login", json=arman).status_code == 404
+    with TestClient(create_app(replace(settings, demo_mode=True)), headers=headers) as demo:
+        assert [a["email"] for a in demo.get("/api/auth/demo-accounts").json()] == ["arman@example.test"]
+        assert demo.post("/api/auth/demo-login", json=saule).status_code == 404
+        assert demo.post("/api/auth/demo-login", json=arman).status_code == 204
+        assert demo.get("/api/auth/me").json()["role"] == "representative"
+
+
+def test_sign_out_ends_the_session_on_the_server(sign_in):
+    client = sign_in("arman")
+    token = client.cookies.get("vocasales_session")
+    assert client.post("/api/auth/logout").status_code == 204
+    client.cookies.set("vocasales_session", token)
+    assert client.get("/api/auth/me").status_code == 401
