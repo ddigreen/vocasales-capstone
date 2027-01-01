@@ -2,9 +2,8 @@
 
 Status on 2 January 2027. The plan is [Component G](../pa2/G_plan.md). Sprint 1 starts on 4 January 2027.
 
-"Built" means that the code exists and its automated tests pass. Claude wrote the code of this prototype at the request
-of Diasbek Amangeldiyev (see the [AI use log](../ai-log.md)). The team has not reviewed it yet. An item is done when its
-owner has reviewed it, can explain it and has moved the card on the board.
+"Built" means that the code exists and its automated tests pass. The team has not reviewed it yet. An item is done when
+its owner has reviewed it, can explain it and has moved the card on the board.
 
 | Item | Sprint | Owner | Status | Evidence or what is missing |
 |---|---|---|---|---|
