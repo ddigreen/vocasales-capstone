@@ -9,11 +9,19 @@ Supervisor: Orynbek Alibek Sarsenbekuly.
 
 ## Prototype
 
-![Call page: transcript, objections and the recording](docs/mtr/call-page.jpg)
+![Calls page of a sales representative: the upload panel and the list of calls](docs/mtr/calls-page.jpg)
+
+![Call page: the recording, the transcript and the objections](docs/mtr/call-page.jpg)
+
+![Dashboard: lost deals and their confirmed objections](docs/mtr/dashboard.jpg)
 
 A sales representative uploads a call and links it to a deal. The Speech Worker turns the call into text on the
 same computer and finds objections and next actions. Each finding has a quote and its time in the recording. A
 person listens, then confirms, corrects or rejects it. The dashboard counts only findings that a person reviewed.
+The calls can be searched by the words that were said.
+
+The interface is in English and Russian. Hints explain each page on the first visit, and the button "Show hints" opens
+them again.
 
 ### Requirements
 
@@ -71,7 +79,7 @@ The system tests create a temporary PostgreSQL and delete it. To use a running s
 | Folder | Content |
 |---|---|
 | `src/web` | Web App (React, TypeScript) |
-| `src/api` | API Service (FastAPI): sign-in, import, upload, review, dashboard, deletion |
+| `src/api` | API Service (FastAPI): sign-in, import, upload, review, search, dashboard, deletion |
 | `src/worker/speech_worker` | Speech Worker: job queue, transcription, objections, next actions, evidence |
 | `src/db/migrations` | PostgreSQL schema |
 | `src/common` | Settings, database connection, audio storage |
