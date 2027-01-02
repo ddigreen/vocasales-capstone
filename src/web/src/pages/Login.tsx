@@ -52,6 +52,7 @@ export function Login({ onSignedIn }: { onSignedIn: () => void }) {
   };
   if (accounts === null) return null;
 
+  const [before, objection, after] = t("We liked the software, but it’s *too expensive* for us.").split("*");
   const form = (
     <form onSubmit={submit}>
       <label>
@@ -82,8 +83,8 @@ export function Login({ onSignedIn }: { onSignedIn: () => void }) {
           <p>{t("VocaSales turns a sales call into text, finds the customer's objection and plays the second it was said.")}</p>
         </div>
         <figure aria-hidden="true">
-          <blockquote lang="ru">
-            Программа нам понравилась, но для нас это <mark>слишком дорого</mark>.
+          <blockquote>
+            {before}<mark>{objection}</mark>{after}
           </blockquote>
           <div className="story-wave">
             {BARS.map((h, i) => (

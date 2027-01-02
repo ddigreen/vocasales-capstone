@@ -1,4 +1,4 @@
-// Interface language. The choice is kept in the browser; the first time it follows the browser's language.
+// Default to English until the user chooses a language.
 
 import { useSyncExternalStore } from "react";
 import { ERRORS_RU, NOUNS, RU } from "./ru";
@@ -11,8 +11,7 @@ const listeners = new Set<() => void>();
 
 function first(): Lang {
   const saved = localStorage.getItem(KEY);
-  if (saved === "en" || saved === "ru") return saved;
-  return navigator.language.startsWith("ru") ? "ru" : "en";
+  return saved === "ru" ? "ru" : "en";
 }
 
 let current = first();

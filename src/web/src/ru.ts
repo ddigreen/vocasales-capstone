@@ -71,6 +71,8 @@ export const RU = {
   "Hear why the deal was lost": "Услышьте, почему сделка сорвалась",
   "VocaSales turns a sales call into text, finds the customer's objection and plays the second it was said.":
     "VocaSales превращает звонок в текст, находит возражение клиента и включает ту секунду, когда оно прозвучало.",
+  // Asterisks delimit the objection highlighted in the sign-in quote.
+  "We liked the software, but it’s *too expensive* for us.": "Программа нам понравилась, но для нас это *слишком дорого*.",
   "Choose who you are": "Выберите, кто вы",
   "These are demo accounts of invented people. Each role sees a different part of the system.":
     "Это демо-аккаунты выдуманных людей. Каждая роль видит свою часть системы.",
