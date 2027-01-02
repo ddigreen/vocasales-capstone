@@ -476,6 +476,24 @@ li:hover > .edit, .edit:focus-visible { opacity: 1; }
   .numbers { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 860px) {
+  .deals.table-wrap { overflow: visible; background: none; box-shadow: none; }
+  .deals table { display: block; }
+  .deals thead { display: none; }
+  .deals tbody { display: grid; gap: 1rem; }
+  .deals tr {
+    display: grid; gap: 0.7rem; padding: 1rem;
+    border: 1px solid var(--line); border-radius: 16px; background: #fff; box-shadow: var(--shadow);
+  }
+  .deals td {
+    display: flex; align-items: center; justify-content: space-between; gap: 0.6rem;
+    padding: 0; border: 0; white-space: normal; overflow-wrap: anywhere;
+  }
+  .deals td[data-label]::before { content: attr(data-label); color: var(--ink-2); font-size: 0.875rem; }
+  .deals .deal-key { font-size: 1.125rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--line); }
+  .deals .deal-reasons { flex-wrap: wrap; padding-top: 0.75rem; border-top: 1px solid var(--line); }
+  .deals .chip { white-space: normal; }
+  .deals button { min-height: 44px; }
+  .deals td a { padding-block: 0.5rem; }
   .app { display: block; }
   .side { position: static; height: auto; flex-direction: row; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.7rem 1rem; }
   .side .brand { padding: 0; }
