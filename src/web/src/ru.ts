@@ -3,6 +3,8 @@
 
 export const RU = {
   // words used on many pages
+  "Switch to dark theme": "Включить тёмную тему",
+  "Switch to light theme": "Включить светлую тему",
   "Try again": "Повторить",
   "Cancel": "Отмена",
   "Close": "Закрыть",
