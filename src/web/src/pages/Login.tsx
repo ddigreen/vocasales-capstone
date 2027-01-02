@@ -15,7 +15,15 @@ const CAN: Record<Role, Text> = {
 // A fixed outline for the sign-in picture. It is decoration, not a real recording.
 const PHRASE = [8, 20, 34, 52, 38, 24, 12, 30, 58, 74, 60, 42, 22, 10, 16, 36, 66, 90, 100, 84, 92, 70, 48, 64, 40, 18, 9, 22, 46, 70, 56, 32, 16, 10, 26, 44, 60, 36, 20, 12];
 const BARS = [...PHRASE, ...PHRASE.slice(4, 30).reverse()];
-const QUOTED = [14, 26];
+const [FIRST, LAST] = [14, 26]; // the bars of the quoted words
+/** The colours go around the spectrum: green, yellow, then the coral of the quote, pink, violet, blue, green. */
+const colour = (i: number) => {
+  if (i >= FIRST && i <= LAST) return "var(--coral)";
+  const hue = i < FIRST ? 170 - (i / FIRST) * 115 : 375 - ((i - LAST) / (BARS.length - LAST)) * 205;
+  return `oklch(0.77 0.14 ${Math.round(hue)})`;
+};
+/** Every bar gets its own tempo and start, so the picture moves like an equalizer and does not repeat visibly. */
+const rhythm = (i: number) => ({ animationDuration: `${1.1 + ((i * 5) % 7) * 0.14}s`, animationDelay: `${-((i * 7) % 13) * 0.17}s` });
 
 export function Login({ onSignedIn }: { onSignedIn: () => void }) {
   const [accounts, setAccounts] = useState<DemoAccount[] | null>(null);
@@ -79,7 +87,7 @@ export function Login({ onSignedIn }: { onSignedIn: () => void }) {
           </blockquote>
           <div className="story-wave">
             {BARS.map((h, i) => (
-              <i key={i} className={i >= QUOTED[0]! && i <= QUOTED[1]! ? "hit" : undefined} style={{ height: `${h}%` }} />
+              <i key={i} className={i >= FIRST && i <= LAST ? "hit" : undefined} style={{ height: `${h}%`, background: colour(i), ...rhythm(i) }} />
             ))}
           </div>
         </figure>

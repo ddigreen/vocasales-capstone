@@ -285,9 +285,26 @@ dialog.hints::backdrop { background: none; }
 .story h1 + p { margin-top: 1.25rem; max-width: 42ch; font-size: 1.125rem; }
 .story blockquote { max-width: 30ch; margin-bottom: 1.5rem; color: #fff; font-size: clamp(1.25rem, 1.9vw, 1.625rem); line-height: 1.4; }
 .story mark { background: var(--coral); color: #2a0c04; }
-.story-wave { display: flex; align-items: flex-end; gap: clamp(3px, 0.45vw, 7px); height: clamp(150px, 27vh, 270px); }
-.story-wave i { flex: 1 1 0; border-radius: 6px 6px 0 0; background: var(--plum-3); }
-.story-wave i.hit { background: var(--coral); }
+.story-wave { overflow: clip; display: flex; align-items: flex-end; gap: clamp(3px, 0.45vw, 7px); height: clamp(150px, 27vh, 270px); }
+.story-wave i { --fall: 78%; flex: 1 1 0; border-radius: 6px 6px 0 0; animation: equalizer 1.4s ease-in-out infinite; }
+.story-wave i:nth-child(3n) { animation-name: equalizer-2; }
+.story-wave i.hit { --fall: 55%; }
+/* A bar slides behind the lower edge. Scaling would flatten its round top. */
+@keyframes equalizer {
+  0%, 100% { translate: 0 var(--fall); }
+  14% { translate: 0 6%; }
+  32% { translate: 0 calc(var(--fall) * 0.6); }
+  46% { translate: 0 calc(var(--fall) * 0.25); }
+  66% { translate: 0 calc(var(--fall) * 0.85); }
+  80% { translate: 0 0; }
+}
+@keyframes equalizer-2 {
+  0%, 100% { translate: 0 calc(var(--fall) * 0.3); }
+  20% { translate: 0 var(--fall); }
+  38% { translate: 0 0; }
+  58% { translate: 0 calc(var(--fall) * 0.7); }
+  72% { translate: 0 calc(var(--fall) * 0.15); }
+}
 .enter { margin: 1rem; padding: clamp(1.5rem, 3vw, 3rem); border-radius: 26px; background: var(--surface); display: flex; flex-direction: column; justify-content: center; gap: 0.5rem; }
 .enter h2 { font-size: 1.75rem; letter-spacing: -0.02em; }
 .enter ul { display: grid; gap: 0.5rem; margin: 1.25rem 0 0.75rem; }
