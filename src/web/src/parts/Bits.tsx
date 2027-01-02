@@ -7,19 +7,22 @@ import {
   Clock,
   Info,
   type LucideIcon,
+  Moon,
   Pause,
   PhoneCall,
   Play,
   Puzzle,
   Send,
+  Sun,
   Tag,
   TriangleAlert,
   Users,
 } from "lucide-react";
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 import type { Finding, Outcome } from "../api";
 import { label, OUTCOME } from "../format";
 import { lang, setLang, t } from "../i18n";
+import { applyTheme, type Theme } from "../theme";
 
 const ICONS: Record<string, LucideIcon> = {
   price: Tag,
@@ -76,16 +79,40 @@ export function PlayIcon({ playing = false, size = 16 }: { playing?: boolean; si
   return playing ? <Pause size={size} fill="currentColor" strokeWidth={0} aria-hidden="true" /> : <Play size={size} fill="currentColor" strokeWidth={1.5} aria-hidden="true" />;
 }
 
+function ThemeSwitch() {
+  const [dark, setDark] = useState(() => document.documentElement.dataset.theme === "dark");
+  const next: Theme = dark ? "light" : "dark";
+  const label = t(dark ? "Switch to light theme" : "Switch to dark theme");
+  const Icon = dark ? Sun : Moon;
+
+  return (
+    <button
+      className="theme-toggle"
+      aria-label={label}
+      title={label}
+      onClick={() => {
+        applyTheme(next, true);
+        setDark(!dark);
+      }}
+    >
+      <Icon size={19} aria-hidden="true" />
+    </button>
+  );
+}
+
 /** Each language is written in itself, so a person finds their own. */
 export function LanguageSwitch() {
   return (
-    <div className="languages" role="group" aria-label="Language / Язык">
-      <button aria-pressed={lang() === "ru"} onClick={() => setLang("ru")} lang="ru" title="Русский">
-        RU
-      </button>
-      <button aria-pressed={lang() === "en"} onClick={() => setLang("en")} lang="en" title="English">
-        EN
-      </button>
+    <div className="preferences">
+      <div className="languages" role="group" aria-label="Language / Язык">
+        <button aria-pressed={lang() === "ru"} onClick={() => setLang("ru")} lang="ru" title="Русский">
+          RU
+        </button>
+        <button aria-pressed={lang() === "en"} onClick={() => setLang("en")} lang="en" title="English">
+          EN
+        </button>
+      </div>
+      <ThemeSwitch />
     </div>
   );
 }

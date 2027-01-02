@@ -55,6 +55,8 @@ If the live transcription fails, continue with the calls that `seed` loaded: D-1
 
 ## Who explains which part
 
+Dameli Taubasar explains the dark theme, mobile deal cards and sign-in equalizer.
+
 Each member explains the parts that the plan assigns to them and must be able to change that code without help.
 
 | Member | Backlog items | Code to know |

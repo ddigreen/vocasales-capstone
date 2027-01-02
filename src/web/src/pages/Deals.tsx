@@ -41,10 +41,12 @@ export function Deals({ me, onUpload }: { me: Me; onUpload: ((start: UploadStart
     }
     setBusy(false);
   };
-  const withoutCall = (deals ?? []).find((d) => d.calls === 0);
   const errors = problem?.details.errors ?? [];
   const errorCount = problem?.details.error_count ?? 0;
   const shown = (deals ?? []).filter((d) => !outcome || d.outcome === outcome);
+
+  const withoutCall = shown.find((d) => d.calls === 0);
+  const callExample = shown.find((d) => d.calls > 0) ?? shown[0];
 
   return (
     <>
@@ -94,7 +96,7 @@ export function Deals({ me, onUpload }: { me: Me; onUpload: ((start: UploadStart
               ))}
             </div>
           </div>
-          <div className="table-wrap">
+          <div className="table-wrap deals">
             <table>
               <thead>
                 <tr>
@@ -102,7 +104,7 @@ export function Deals({ me, onUpload }: { me: Me; onUpload: ((start: UploadStart
                   <th>{t("Representative")}</th>
                   <th className="num">{t("Amount")}</th>
                   <th>{t("Close date")}</th>
-                  <th data-hint="deal-call">{t("Calls")}</th>
+                  <th>{t("Calls")}</th>
                   <th>
                     {t("Confirmed objections")} <Tip>{t("Reasons that a person heard in the recording and confirmed. Suggestions of the system are not shown as reasons.")}</Tip>
                   </th>
@@ -111,17 +113,17 @@ export function Deals({ me, onUpload }: { me: Me; onUpload: ((start: UploadStart
               <tbody>
                 {shown.map((d) => (
                   <tr key={d.deal_id}>
-                    <td>
+                    <td className="deal-key">
                       <strong>{d.source_key}</strong> <OutcomeTag outcome={d.outcome} />
                     </td>
-                    <td>
+                    <td data-label={t("Representative")}>
                       <span className="person">
                         <Avatar name={d.representative} /> {d.representative}
                       </span>
                     </td>
-                    <td className="num">{money(d.amount, d.currency)}</td>
-                    <td>{day(d.close_date)}</td>
-                    <td>
+                    <td className="num" data-label={t("Amount")}>{money(d.amount, d.currency)}</td>
+                    <td data-label={t("Close date")}>{day(d.close_date)}</td>
+                    <td data-label={t("Calls")} data-hint={d === callExample ? "deal-call" : undefined}>
                       {d.calls > 0 ? (
                         <a href={`#/calls?q=${encodeURIComponent(d.source_key)}`}>{count(d.calls, "call")}</a>
                       ) : onUpload ? (
@@ -132,8 +134,9 @@ export function Deals({ me, onUpload }: { me: Me; onUpload: ((start: UploadStart
                         <span className="muted">{t("No call")}</span>
                       )}
                     </td>
-                    <td>
+                    <td className="deal-reasons" data-label={t("Confirmed objections")}>
                       <span className="chips">
+                        {d.objections.length === 0 && !d.drafts && <span className="muted">—</span>}
                         {d.objections.map((o) => (
                           <FindingChip key={o} type="objection" category={o} />
                         ))}
