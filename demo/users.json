@@ -1,0 +1,22 @@
+{
+  "note": "Invented people for the local demo. These accounts are created only by scripts/vocasales.py.",
+  "password": "demo-vocasales-2027",
+  "teams": [
+    {
+      "name": "Almaty sales",
+      "users": [
+        {"email": "arman@demo.test", "full_name": "Arman Seitkali", "role": "representative"},
+        {"email": "dana@demo.test", "full_name": "Dana Omarova", "role": "representative"},
+        {"email": "saule@demo.test", "full_name": "Saule Akhmetova", "role": "manager"},
+        {"email": "timur@demo.test", "full_name": "Timur Kim", "role": "analyst"},
+        {"email": "olga@demo.test", "full_name": "Olga Petrova", "role": "administrator"}
+      ]
+    },
+    {
+      "name": "Astana sales",
+      "users": [
+        {"email": "ilyas@demo.test", "full_name": "Ilyas Nurlanov", "role": "representative"}
+      ]
+    }
+  ]
+}

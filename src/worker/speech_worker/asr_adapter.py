@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import time
 from dataclasses import dataclass, field
-from typing import Iterable, List, Optional
+from typing import Callable, Iterable, List, Optional
 
 
 @dataclass(frozen=True)
@@ -56,6 +56,12 @@ def validate_segments(segments: Iterable[Segment], duration: float) -> List[Segm
     return result
 
 
+def _trim_end(end: float, duration: float) -> float:
+    """Whisper may round the last end time up to a whole second, past the end of the file.
+    Up to one second is trimmed; a larger error stays and is rejected by validate_segments."""
+    return round(min(end, duration), 2) if end - duration <= 1.0 else round(end, 2)
+
+
 class AsrAdapter:
     """Transcribes one audio file with faster-whisper on the local machine."""
 
@@ -65,18 +71,32 @@ class AsrAdapter:
         self.compute_type = compute_type
         self._model = None
 
-    def _load(self):
+    def load(self):
         if self._model is None:
             from faster_whisper import WhisperModel  # imported lazily on purpose
 
-            self._model = WhisperModel(self.model_size, device=self.device, compute_type=self.compute_type)
+            options = {"device": self.device, "compute_type": self.compute_type}
+            try:  # a downloaded model needs no internet connection
+                self._model = WhisperModel(self.model_size, local_files_only=True, **options)
+            except Exception:  # the first run downloads the model
+                self._model = WhisperModel(self.model_size, **options)
         return self._model
 
-    def transcribe(self, audio_path: str, language: Optional[str] = None) -> Transcript:
-        model = self._load()
+    @property
+    def model_name(self) -> str:
+        return f"faster-whisper-{self.model_size}-{self.compute_type}"
+
+    def transcribe(self, audio_path: str, language: Optional[str] = None,
+                   on_progress: Optional[Callable[[float], None]] = None) -> Transcript:
+        model = self.load()
         started = time.perf_counter()
         segments_iter, info = model.transcribe(audio_path, language=language, beam_size=5, vad_filter=False)
-        raw = [Segment(round(s.start, 2), round(s.end, 2), s.text.strip()) for s in segments_iter]
+        raw = []
+        for s in segments_iter:  # the decoder works lazily, so each step is real progress
+            if s.text.strip():
+                raw.append(Segment(round(s.start, 2), _trim_end(s.end, info.duration), s.text.strip()))
+            if on_progress:
+                on_progress(min(s.end / info.duration, 1.0))
         elapsed = time.perf_counter() - started
         segments = validate_segments(raw, info.duration)
         return Transcript(
@@ -84,6 +104,6 @@ class AsrAdapter:
             language_probability=float(info.language_probability),
             duration=float(info.duration),
             segments=segments,
-            model_name=f"faster-whisper-{self.model_size}-{self.compute_type}",
+            model_name=self.model_name,
             processing_seconds=elapsed,
         )

@@ -1,0 +1,10 @@
+line-length = 130
+target-version = "py310"
+exclude = ["docs", "src/worker/poc", ".local"]
+
+[lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["UP006", "UP035", "UP045", "UP007", "B008"]  # B008: Depends() in defaults is the FastAPI style
+
+[lint.per-file-ignores]
+"tests/python/test_speech_worker.py" = ["I"]

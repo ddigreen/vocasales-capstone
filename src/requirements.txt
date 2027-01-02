@@ -1,0 +1,10 @@
+# API Service and Speech Worker
+fastapi==0.162.5
+uvicorn==0.54.0
+psycopg[binary,pool]==3.3.11
+python-multipart==0.0.32
+argon2-cffi==25.1.0
+faster-whisper==1.2.1
+ctranslate2==4.9.4
+av==16.1.0
+numpy==2.2.6

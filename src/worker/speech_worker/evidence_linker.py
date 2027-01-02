@@ -28,19 +28,25 @@ class EvidenceLinker:
             raise ValueError("min_overlap must be in (0, 1]")
         self.min_overlap = min_overlap
 
-    def link(self, quote: str, segments: List[Segment]) -> Optional[Evidence]:
+    def link(self, quote: str, segments: List[Segment], prefer: int = -1) -> Optional[Evidence]:
+        """Anchor the quote. `prefer` is the segment the quote came from; it wins when the same
+        words are spoken more than once, so the reviewer hears the right moment."""
         target = normalize(quote)
         if not target or not segments:
             return None
         best: Optional[Evidence] = None
+        best_rank: tuple = ()
         windows = [(i,) for i in range(len(segments))] + [(i, i + 1) for i in range(len(segments) - 1)]
         for window in windows:
             words: List[str] = []
             for i in window:
                 words.extend(normalize(segments[i].text))
             overlap = _ordered_overlap(target, words)
-            if overlap >= self.min_overlap and (best is None or overlap > best.overlap
-                                                 or (overlap == best.overlap and len(window) < len(best.segment_indexes))):
+            if overlap < self.min_overlap:
+                continue
+            rank = (round(overlap, 3), window == (prefer,), -len(window))
+            if best is None or rank > best_rank:
+                best_rank = rank
                 best = Evidence(segments[window[0]].start, segments[window[-1]].end, window, round(overlap, 3))
         return best
 
